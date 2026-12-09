@@ -1190,9 +1190,14 @@ const primeiroNome=n=>{const p=String(n||"").trim().split(/\s+/)[0]||"";return p
 function loadPDF(){if(window.jspdf&&window.jspdf.jsPDF.API.autoTable)return Promise.resolve(window.jspdf.jsPDF);
   const add=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)});
   return add("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js").then(()=>add("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js")).then(()=>window.jspdf.jsPDF)}
-function fichaLinhas(f){const c=calc(f);const r=f.resp||{},o=f.obs||{};
-  return {c,ident:[["Empresa / obra",nomeObra(f)],["CNPJ",fmtCnpj(f.cnpj)||"—"],["Assistente responsável",f.assistente||"—"],["Auditor",f.auditor||"—"],["Data da auditoria",fmtD(f.data)],["Competência",compLabel(f.competencia)],["Tipo de auditoria",tipoAud(f.tipo)],["Funcionários ativos",f.ativos||"—"],["Pastas verificadas",f.pastas||"—"]],
-    resumo:[["Índice geral",pct(c.ind)],["Classificação",faixa(c.ind)?.nome||"—"],["Itens sem marcação",String(c.sem)],["Não conformidades altas",String(c.ncAltas)]],
+function notaObra(f){try{const e=empresaDe(f.obra)||f.obra;if(!e||!f.competencia)return null;const d=rankDados(f.competencia),ents=Object.values(d);const x=ents.find(y=>y.empresa===e);if(!x||x.indFinal==null)return null;
+  const pos=posicoes(ents,"indFinal")[e];return {...x,pos,tot:ents.filter(y=>y.indFinal!=null).length}}catch(_){return null}}
+const NOTA_EXPL="Nota final = média da nota da ficha (checklist da pasta, peso 50%) e da nota das movimentações (documentos de cada admitido e desligado, ajustada ao volume de movimentações da obra, peso 50%). Pendências marcadas como resolvidas pela assistente dentro do prazo de defesa já estão contadas.";
+function fichaLinhas(f){const c=calc(f);const r=f.resp||{},o=f.obs||{};const nf=notaObra(f);
+  const resumo=nf?[["Nota final da obra",pct(nf.indFinal)],["Classificação",faixa(nf.indFinal)?.nome||"—"],["Posição no ranking",nf.pos?nf.pos+"º de "+nf.tot:"—"],["Nota da ficha (checklist)",pct(c.ind)],["Nota das movimentações",nf.indAj!=null?pct(nf.indAj):"—"],["Itens sem marcação",String(c.sem)],["Não conformidades altas",String(c.ncAltas)]]
+    :[["Índice geral",pct(c.ind)],["Classificação",faixa(c.ind)?.nome||"—"],["Itens sem marcação",String(c.sem)],["Não conformidades altas",String(c.ncAltas)]];
+  return {c,nf,ident:[["Empresa / obra",nomeObra(f)],["CNPJ",fmtCnpj(f.cnpj)||"—"],["Assistente responsável",f.assistente||"—"],["Auditor",f.auditor||"—"],["Data da auditoria",fmtD(f.data)],["Competência",compLabel(f.competencia)],["Tipo de auditoria",tipoAud(f.tipo)],["Funcionários ativos",f.ativos||"—"],["Pastas verificadas",f.pastas||"—"]],
+    resumo,
     blocos:BLOCOS.map(b=>({b,itens:b.its.map(i=>({i,tx:ITENS[i],r:r[i]||"",o:o[i]||""}))}))}}
 const corRes={C:["#DDEFE3","#2F7D4E"],P:["#F8EBCF","#A86A06"],NC:["#F6DEDB","#B3392F"],NA:["#E6EBED","#5E707A"]};
 /* ---- ficha: movimentações conferidas, por colaborador (✓ = regular; senão, a pendência) ---- */
@@ -1217,7 +1222,7 @@ function docFichaHTML(f){const L=fichaLinhas(f),c=L.c;const p=f.parecer||{};cons
    <h2 class="dtit">Ficha de auditoria – pastas funcionais e documentos</h2><p class="dsub">Departamento Pessoal – ${esc(BASE_NOME)} · Competência ${esc(compLabel(f.competencia))}</p>
    <h3 class="dsec">1. Identificação da auditoria</h3>
    <div class="dident"><table class="dt">${L.ident.map(([a,b])=>`<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join("")}</table>
-    <table class="dt dres-box">${L.resumo.map(([a,b],i)=>`<tr><th>${a}</th><td class="n"${i<2?' style="font-weight:700"':""}>${esc(b)}</td></tr>`).join("")}</table></div>
+    <table class="dt dres-box">${L.resumo.map(([a,b],i)=>`<tr><th>${a}</th><td class="n"${i<(L.nf?3:2)?' style="font-weight:700"':""}>${esc(b)}</td></tr>`).join("")}</table></div>${L.nf?`<p class="dnote" style="margin:6px 0 0">${esc(NOTA_EXPL)}</p>`:""}
    <h3 class="dsec">2. Critério de avaliação</h3>
    <p class="dcrit"><b>C</b> – Conforme: atende ao padrão estabelecido. · <b>P</b> – Parcialmente conforme: existe, mas apresenta alguma pendência. · <b>NC</b> – Não conforme: documento ausente, incorreto ou desorganizado. · <b>NA</b> – Não aplicável ao caso auditado.</p>
    <h3 class="dsec">3. Checklist de auditoria</h3>
@@ -1250,8 +1255,9 @@ async function baixarPDF(f){const m=$("#envmsg");if(m)m.textContent="Gerando PDF
     sec("1. Identificação da auditoria");
     const rows=L.ident.map((r,i)=>[r[0],r[1],L.resumo[i]?.[0]||"",L.resumo[i]?.[1]||""]);
     at({body:rows,columnStyles:{0:{fontStyle:"bold",cellWidth:40,fillColor:[246,248,249]},1:{cellWidth:78},2:{fontStyle:"bold",cellWidth:40,fillColor:[246,248,249]},3:{halign:"center",fontStyle:"bold"}},
-      didParseCell:d=>{if(d.column.index>=2&&d.row.index>=4){d.cell.styles.fillColor=[255,255,255];d.cell.styles.lineWidth=0}
-        if(d.column.index===3&&d.row.index===1){const fx=faixa(c.ind);if(fx){const col={otimo:corRes.C,bom:[ "#D9E8EB","#217582"],atencao:corRes.P,critico:corRes.NC}[fx.c];d.cell.styles.fillColor=col[0];d.cell.styles.textColor=col[1]}}}});
+      didParseCell:d=>{if(d.column.index>=2&&d.row.index>=L.resumo.length){d.cell.styles.fillColor=[255,255,255];d.cell.styles.lineWidth=0}
+        if(d.column.index===3&&d.row.index===1){const fx=faixa(L.nf?L.nf.indFinal:c.ind);if(fx){const col={otimo:corRes.C,bom:[ "#D9E8EB","#217582"],atencao:corRes.P,critico:corRes.NC}[fx.c];d.cell.styles.fillColor=col[0];d.cell.styles.textColor=col[1]}}}});
+    if(L.nf){doc.setFont("helvetica","italic");doc.setFontSize(7);doc.setTextColor(79,99,112);const ln=doc.splitTextToSize(NOTA_EXPL.replace(/≥/g,"a partir de"),W-2*M);doc.text(ln,M,y-1);y+=ln.length*3+1}
     sec("2. Critério de avaliação");doc.setTextColor(31,44,53);doc.setFont("helvetica","normal");doc.setFontSize(7.8);
     ["C – Conforme: atende ao padrão estabelecido.","P – Parcialmente conforme: existe, mas apresenta alguma pendência.","NC – Não conforme: documento ausente, incorreto ou desorganizado.","NA – Não aplicável: o item não se aplica ao caso auditado."].forEach(t=>{doc.text(t,M+4,y+2.5);y+=4});y+=2;
     sec("3. Checklist de auditoria");
@@ -1289,7 +1295,7 @@ async function baixarPDF(f){const m=$("#envmsg");if(m)m.textContent="Gerando PDF
     await d.save({filename:nome,data:doc.output("blob")});if(m)m.textContent="PDF pronto: "+nome}
   catch(e){if(m)m.textContent=e&&e.message==="load"?"Não foi possível carregar o gerador de PDF. Verifique a conexão e tente de novo.":e&&(e.code==="dismissed"||e.code==="declined")?"Download cancelado.":"Não foi possível gerar o PDF."}}
 
-function emailFicha(f){const c=calc(f);const fx=faixa(c.ind);const nm=primeiroNome(f.assistente)||"tudo bem";const h=new Date().getHours();const sd=h<12?"bom dia":h<18?"boa tarde":"boa noite";
+function emailFicha(f){const c=calc(f);const nf=notaObra(f);const fx=faixa(nf?nf.indFinal:c.ind);const nm=primeiroNome(f.assistente)||"tudo bem";const h=new Date().getHours();const sd=h<12?"bom dia":h<18?"boa tarde":"boa noite";
   const emp=curtoEmp(empresaDe(f.obra))||f.obra||"";const obra=emp+(f.empreendimento?` (${f.empreendimento})`:"");
   const fr={otimo:"demonstrando que os processos e documentos verificados estão organizados e atendem aos padrões estabelecidos.",
     bom:"demonstrando que, de modo geral, os processos e documentos verificados estão organizados e atendem aos padrões estabelecidos. Contudo, foram identificados alguns pontos que necessitam de ajustes:",
@@ -1308,7 +1314,7 @@ function emailFicha(f){const c=calc(f);const fx=faixa(c.ind);const nm=primeiroNo
   const assunto=`Devolutiva – Checklist de Conformidades - ${obra}${f.assistente?" - "+f.assistente:""}`;
   const corpo=[`Olá, ${nm}, ${sd}!`,"",
    `Conforme auditoria realizada em ${fmtD(f.data)}, nas pastas funcionais e documentos do Departamento Pessoal referentes à ${obra}, competência ${compLabel(f.competencia).toLowerCase()}, encaminho a devolutiva dos pontos identificados no Checklist de Conformidades.`,"",
-   `A auditoria apresentou um índice geral de ${pct(c.ind)}, classificação ${fx?.nome||"sem dados"}, ${fr}`,
+   (nf?`A nota final da obra foi de ${pct(nf.indFinal)}, classificação ${fx?.nome||"sem dados"}${nf.pos?` (${nf.pos}º lugar entre ${nf.tot} obras no ranking do mês)`:""}, composta pela nota da ficha (${pct(c.ind)}) e pela nota das movimentações (${nf.indAj!=null?pct(nf.indAj):"sem movimentações"}), ${fr}`:`A auditoria apresentou um índice geral de ${pct(c.ind)}, classificação ${fx?.nome||"sem dados"}, ${fr}`),
    ...(pts.length?["","Pontos de atenção identificados:",...pts.map(x=>"• "+x)]:["","Não foram identificadas pendências nesta auditoria."]),
    ...((f.func||[]).length?["",`Foram conferidas ${f.func.filter(x=>x.mov==="Admissão").length} admissões e ${f.func.filter(x=>x.mov==="Desligamento").length} desligamentos da competência. A relação de cada colaborador, com as pendências, está no anexo da ficha.`]:[]),
    ...(pts.length?["",`Solicito atenção especial aos ajustes apontados${altas.length?`, principalmente ${altas.length===1?"à pendência de prioridade alta":"às "+altas.length+" pendências de prioridade alta"}`:""}, bem como ao cumprimento dos prazos estabelecidos na checklist, para que as correções sejam realizadas e posteriormente validadas.`,"",
