@@ -1312,14 +1312,25 @@ function emailFicha(f){const c=calc(f);const nf=notaObra(f);const fx=faixa(nf?nf
   for(const i of ITENS_ATIVOS){const r=(f.resp||{})[i];const o=((f.obs||{})[i]||"").trim();if((r==="P"||r==="NC")&&o&&!cobertos.has(String(i))&&!/\(movimenta/.test(o))pts.push(`${ITENS[i].replace(/\.$/,"")}: ${o.replace(/\.$/,"")}.`)}
   const altas=ab.filter(n=>n.prioridade==="Alta");
   const assunto=`Devolutiva – Checklist de Conformidades - ${obra}${f.assistente?" - "+f.assistente:""}`;
+  const emp0=empresaDe(f.obra)||f.obra,painel=!!window.AUTH_ON;let blocoPrazo=[];
+  {const st=statusFech(emp0,f.competencia);
+    const ps=painel?Object.values(LIN).filter(r=>r.empresa===emp0&&(r.comp||state.comp)===f.competencia).flatMap(r=>pendenciasDe(r).map(p=>({r,p}))):[];if(painel&&(pts.length||ps.length)){
+    const res=ps.filter(({r,p})=>resOk(r,p.code)).length,defs=ps.filter(({r,p})=>defesaDe(r,p.code)).length;
+    const prz=st.s==="prazo"?`A auditoria desta obra foi fechada em ${fmtD(st.f.fechadoEm.slice(0,10))}. Você tem até ${fmtD(st.f.prazoAte)} (${PRAZO_DIAS} dias corridos) para defesa e ajustes.`
+      :st.s==="encerrado"?`O prazo de defesa e ajustes desta obra encerrou em ${fmtD(st.f.prazoAte)}.`
+      :`Com o fechamento da auditoria desta obra, você terá ${PRAZO_DIAS} dias corridos para defesa e ajustes; a data limite aparecerá no painel.`;
+    blocoPrazo=["","Prazo para defesa e ajustes:",prz,
+      ...(st.s==="encerrado"?[]:["Nesse período, acesse o painel de Conformidade Documental com o seu e-mail Rio Ave e, na aba Pendências, marque o ✓ em cada pendência já resolvida: ela passa a contar como conforme e a nota da sua obra é atualizada na hora. Se precisar, escreva a sua defesa em cada item. Pendências sem o ✓, ou marcadas depois do prazo, continuam como estão na nota. O analista confere as marcações e pode recusar um ✓ que não procede."]),
+      ...(res||defs?[`Até o momento, ${res} de ${ps.length} pendências foram marcadas como resolvidas e já estão consideradas na nota${defs?`, com ${defs} ${defs>1?"defesas registradas":"defesa registrada"}`:""}.`]:[]),...(pts.length?[]:[""])]}}
   const corpo=[`Olá, ${nm}, ${sd}!`,"",
    `Conforme auditoria realizada em ${fmtD(f.data)}, nas pastas funcionais e documentos do Departamento Pessoal referentes à ${obra}, competência ${compLabel(f.competencia).toLowerCase()}, encaminho a devolutiva dos pontos identificados no Checklist de Conformidades.`,"",
    (nf?`A nota final da obra foi de ${pct(nf.indFinal)}, classificação ${fx?.nome||"sem dados"}${nf.pos?` (${nf.pos}º lugar entre ${nf.tot} obras no ranking do mês)`:""}, composta pela nota da ficha (${pct(c.ind)}) e pela nota das movimentações (${nf.indAj!=null?pct(nf.indAj):"sem movimentações"}), ${fr}`:`A auditoria apresentou um índice geral de ${pct(c.ind)}, classificação ${fx?.nome||"sem dados"}, ${fr}`),
    ...(pts.length?["","Pontos de atenção identificados:",...pts.map(x=>"• "+x)]:["","Não foram identificadas pendências nesta auditoria."]),
    ...((f.func||[]).length?["",`Foram conferidas ${f.func.filter(x=>x.mov==="Admissão").length} admissões e ${f.func.filter(x=>x.mov==="Desligamento").length} desligamentos da competência. A relação de cada colaborador, com as pendências, está no anexo da ficha.`]:[]),
+   ...blocoPrazo,
    ...(pts.length?["",`Solicito atenção especial aos ajustes apontados${altas.length?`, principalmente ${altas.length===1?"à pendência de prioridade alta":"às "+altas.length+" pendências de prioridade alta"}`:""}, bem como ao cumprimento dos prazos estabelecidos na checklist, para que as correções sejam realizadas e posteriormente validadas.`,"",
      "É importante que os pontos identificados sejam tratados com atenção e que as datas mencionadas sejam respeitadas, contribuindo para a manutenção da conformidade dos processos, a segurança das informações e a padronização das rotinas do Departamento Pessoal.",
-     "Após a realização dos ajustes, peço que me retorne com a confirmação da regularização dos itens apontados, para acompanhamento e validação."]:[]),
+     painel?"Após a realização dos ajustes, marque o ✓ no painel dentro do prazo e me retorne com a confirmação da regularização dos itens apontados, para acompanhamento e validação.":"Após a realização dos ajustes, peço que me retorne com a confirmação da regularização dos itens apontados, para acompanhamento e validação."]:[]),
    "Por favor, responda a este e-mail com “Ciente”, confirmando o recebimento e ciência dos pontos apresentados.",
    "Agradeço pela colaboração e pelo compromisso com a melhoria contínua dos nossos processos.","","Atenciosamente,",f.auditor||""].join("\n");
   return {assunto,corpo}}
