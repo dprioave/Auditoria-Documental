@@ -291,8 +291,31 @@ table.mv tr.click:hover td{background:var(--teal-soft)}
 .dnota{font-size:11.5px;color:var(--ink-2);font-style:italic;font-weight:400}
 .semchk{display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;white-space:nowrap}
 .semchk input{accent-color:var(--teal);width:15px;height:15px}
+
+/* perfis / ranking / pendências */
+body[data-perfil=assistente] .tabs a:not([data-v=painel]):not([data-v=pendencias]){display:none}
+body:not([data-auth="1"]) .tabs a[data-v=usuarios]{display:none}
+body[data-auth="1"]:not([data-perfil]) .tabs,body[data-auth="1"][data-perfil=""] .tabs{display:none}
+body[data-perfil=assistente] .basesel{display:none}
+.usr{padding:10px 12px;border-top:1px solid var(--line);margin-top:auto;font-size:12px}
+.usr:empty{display:none}.usr-n{font-weight:700;color:var(--ink);font-size:13px}
+.gate{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+.gate[hidden]{display:none!important}
+.gate-box{max-width:420px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:28px 26px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
+.gate-box h1{font-size:24px;margin:0}
+tr.meu td{background:rgba(42,92,153,.08)}
+.rank td.n,.rank th.n{white-space:nowrap}
+.pcol{padding:10px 0;border-top:1px solid var(--line)}.pcol:first-of-type{border-top:0}
+.pcol-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:4px}
+.pit{display:flex;align-items:center;gap:10px;padding:5px 2px;font-size:13.5px;cursor:pointer;flex-wrap:wrap}
+.pit input{accent-color:var(--teal);width:17px;height:17px;flex:0 0 17px}
+.pit.ok .pit-t{text-decoration:line-through;color:var(--ink-3)}
+.pit-t{flex:1 1 260px}
+.chip.nc{background:#F6D9D5;color:#9B1C1C}.chip.p{background:#F6E7C8;color:#9A6200}
+.jnote.ok{color:var(--ok);font-style:normal}
+.rank tfoot td{border-top:2px solid var(--line);background:var(--surface-2)}
 </style>
-<style>html,body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<script>window.AUTH_ON=true;</script><style>html,body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%237EB4EA%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Crect x=%275%27 y=%274%27 width=%2714%27 height=%2717%27 rx=%272%27/%3E%3Cpath d=%27M9 4V3h6v1%27/%3E%3Cpath d=%27m8.5 13 2 2 4-4.5%27/%3E%3C/svg%3E">
 </head>
 <body>
@@ -308,11 +331,14 @@ table.mv tr.click:hover td{background:var(--teal-soft)}
       <a href="#fichas" data-v="fichas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m8.5 13 2 2 4-4.5"/></svg>Fichas</a>
       <a href="#relatorio" data-v="relatorio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 16.5h6"/></svg>Relatório</a>
       <a href="#historico" data-v="historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Histórico</a>
+        <a href="#pendencias" data-v="pendencias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2 2 4-4"/><rect x="4" y="4" width="16" height="16" rx="2"/></svg>Pendências</a>
+      <a href="#usuarios" data-v="usuarios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.5a3 3 0 0 1 0 5.8"/><path d="M18 14.3c1.8.7 3 2.5 3 4.7"/></svg>Usuários</a>
   </nav>
   <div class="comp">
     <label for="comp">Competência</label>
     <input id="comp" type="month" value="2026-11">
   </div>
+  <div id="usr" class="usr"></div>
 </aside>
 <div class="content">
 
@@ -324,6 +350,8 @@ table.mv tr.click:hover td{background:var(--teal-soft)}
   <section id="v-fichas" class="view" hidden></section>
   <section id="v-relatorio" class="view" hidden></section>
   <section id="v-historico" class="view" hidden></section>
+  <section id="v-pendencias" class="view" hidden></section>
+  <section id="v-usuarios" class="view" hidden></section>
 </main>
 </div>
 </div>
@@ -379,7 +407,7 @@ function empresaDe(nome){if(!nome)return"";const n=String(nome).trim();
   if(EMPRESAS.includes(n))return n;
   const t=toks(n).filter(x=>!STOP.has(x));if(!t.length)return"";
   const hits=EMPRESAS.filter(e=>{const et=new Set(toks(e));return t.every(x=>et.has(x))});return hits.length===1?hits[0]:""}
-const curtoEmp=e=>String(e||"").replace(/\s+(SPE\s+)?LTDA\.?$/i,"").replace(/\s+SPE$/i,"").replace(/^CONDOMINIO DO EDIFICIO EMPRESARIAL /i,"Cond. Emp. ").toLowerCase().replace(/(^|\s)([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Do|Da|De)\b/g,m=>m.toLowerCase()).replace(/\bSpe\b/g,"SPE");
+const curtoEmp=e=>String(e||"").replace(/\s+(SPE\s+)?LTDA\.?$/i,"").replace(/\s+SPE$/i,"").replace(/^CONDOMINIO DO EDIFICIO EMPRESARIAL /i,"COND. EMP. ").toUpperCase();
 const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 
 /* ---------- utilidades ---------- */
@@ -421,15 +449,15 @@ $("#comp").value=state.comp;
 const doComp=()=>state.fichas.filter(f=>f.competencia===state.comp).sort((a,b)=>(a.assistente||"").localeCompare(b.assistente||"","pt-BR"));
 
 /* ---------- roteamento ---------- */
-const VIEWS=["painel","movimentacoes","fichas","relatorio","historico"];
-function route(){const h=(location.hash||"").slice(1);state.view=VIEWS.includes(h)?h:"painel";
+const VIEWS=["painel","movimentacoes","fichas","relatorio","historico","pendencias","usuarios"];
+function route(){const h=(location.hash||"").slice(1);let v=VIEWS.includes(h)?h:"painel";const perm=VIEWS_PERM[state.perfil]||["painel"];if(!perm.includes(v))v="painel";state.view=v;
   document.querySelectorAll(".tabs a").forEach(a=>{if(a.dataset.v===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   for(const v of VIEWS)$("#v-"+v).hidden=v!==state.view;
   render()}
 addEventListener("hashchange",route);
 $("#comp").addEventListener("change",e=>{state.comp=e.target.value||"2026-11";state.sel=null;try{localStorage.setItem("dp-comp",state.comp)}catch(_){}render()});
 
-function render(){refreshEmpresas();if(movF.card&&(state.view!=="movimentacoes"||!LIN[movF.card]))fecharCard();subLinhas();({painel:rPainel,movimentacoes:rMov,fichas:rFichas,relatorio:rRelatorio,historico:rHistorico})[state.view]()}
+function render(){refreshEmpresas();if(movF.card&&(state.view!=="movimentacoes"||!LIN[movF.card]))fecharCard();subLinhas();if(AUTH_ON){subResolv();subResolvTodas()}({painel:()=>ehAssist()?rPainelAss():rPainel(),movimentacoes:rMov,fichas:rFichas,relatorio:rRelatorio,historico:rHistorico,pendencias:rPendencias,usuarios:rUsuarios})[state.view]();agendaRanking()}
 
 /* ---------- PAINEL ---------- */
 function chartBlocos(rows){
@@ -460,14 +488,14 @@ function rPainel(){
     <div class="row"><a class="btn" href="#relatorio">Ver relatório</a><button class="btn primary" data-act="nova">Nova ficha</button></div></div>`;
   if(!state.loaded){el.innerHTML=h+`<div class="card empty">Carregando as fichas salvas…</div>`;return}
   const cov=`<div class="card sec"><h2>Cobertura por empresa</h2><p class="hint" style="margin-top:-6px">Marque “sem movimentação” nas empresas que não tiveram admissão nem desligamento na competência.</p>${coberturaTable(undefined,undefined,undefined,true)}</div>`;
-  if(!fs.length){el.innerHTML=h+cov+(mvAtual()?movObraCard():"")+emptyComp();return}
+  if(!fs.length){el.innerHTML=h+rankingCard()+cov+(mvAtual()?movObraCard():"")+emptyComp();return}
   h+=`<div class="kpis">
     <div class="card kpi"><span class="l">Índice geral</span><span class="v">${pct(k.ind)}</span><span class="s">${pill(k.ind)} média de ${fs.length} ficha${fs.length>1?"s":""}</span></div>
     <div class="card kpi"><span class="l">Movimentações verificadas${MOV[state.comp]?" (importadas)":""}</span><span class="v">${k.adm.length+k.des.length}</span><span class="s">${k.adm.length} admissões · ${k.des.length} desligamentos</span></div>
     <div class="card kpi"><span class="l">Documentação completa</span><span class="v">${k.func.length?pct(k.comp/k.func.length):"—"}</span><span class="s">${k.comp} de ${k.func.length} sem nenhum documento NC ou P</span></div>
     <div class="card kpi"><span class="l">NCs em aberto</span><span class="v">${k.abertas.length}</span><span class="s">${k.altasAb} de prioridade alta · ${k.ncs.length} registradas</span></div>
     <div class="card kpi"><span class="l">Ações no prazo</span><span class="v">${pct(k.noPrazo)}</span><span class="s">NCs corrigidas dentro do prazo</span></div></div>`;
-  h+=cov;if(mvAtual())h+=movObraCard();
+  h+=rankingCard();h+=cov;if(mvAtual())h+=movObraCard();
   h+=`<div class="card sec"><h2>Consolidado por assistente</h2><p class="hint">Clique numa linha para abrir a ficha. Índice = itens C ÷ (C + P + NC); NA fica fora do cálculo.</p>
     <div class="tw"><table><thead><tr><th>Assistente</th><th>Empresa</th><th>Data</th><th class="n">Pastas</th><th class="n">Geral</th>${BLOCOS.map(b=>`<th class="n" title="${esc(b.nome)}">${b.k}</th>`).join("")}<th class="n">NC altas</th><th class="n">Sem marcação</th><th>Classificação</th></tr></thead><tbody>
     ${k.cs.map(({f,c})=>`<tr class="click" data-open="${esc(f.id)}"><td><b>${esc(f.assistente||"(sem nome)")}</b></td><td>${esc(curtoEmp(empresaDe(f.obra))||f.obra)}</td><td class="num">${fmtD(f.data)}</td><td class="n">${esc(f.pastas||"—")}</td><td class="n">${heat(c.ind)}</td>${BLOCOS.map(b=>`<td class="n">${heat(c.blocos[b.k].ind)}</td>`).join("")}<td class="n">${c.ncAltas}</td><td class="n">${c.sem}</td><td>${pill(c.ind)}</td></tr>`).join("")}
@@ -622,8 +650,8 @@ document.addEventListener("input",e=>{const t=e.target;const f=curF();if(!f)retu
 /* ---------- relatório: escopo "competência selecionada" ou "todas as competências importadas" ---------- */
 const rep={escopo:"todas"};
 const LINALL={},linAllUn={},linAllOk={};let linAllVer=0,mvTodasMemo={k:"",v:null};
-function garantirTodas(){if(!state.db)return;for(const c of Object.keys(MOV)){if(MOV[c].v!==2||linAllUn[c])continue;linAllOk[c]=false;LINALL[c]={};
-  linAllUn[c]=state.db.collection("movimentacoes/"+c+"/linhas").onSnapshot(snap=>{const o={};for(const d of snap.docs)o[d.id]=legAdm({...structuredClone(d.data()),id:d.id});LINALL[c]=o;linAllOk[c]=true;linAllVer++;if(state.view==="relatorio"&&rep.escopo==="todas")softRender()},()=>{linAllOk[c]=true;linAllVer++;if(state.view==="relatorio")softRender()})}}
+function garantirTodas(){if(!state.db)return;subResolvTodas();for(const c of Object.keys(MOV)){if(MOV[c].v!==2||linAllUn[c])continue;linAllOk[c]=false;LINALL[c]={};
+  linAllUn[c]=state.db.collection("movimentacoes/"+c+"/linhas").onSnapshot(snap=>{const o={};for(const d of snap.docs)o[d.id]=legAdm({...structuredClone(d.data()),id:d.id});LINALL[c]=o;linAllOk[c]=true;linAllVer++;if(state.view==="relatorio"&&rep.escopo==="todas")softRender()},()=>{linAllOk[c]=true;linAllVer++;if(state.view==="relatorio"||state.view==="painel")softRender()})}}
 const compsImp=()=>Object.keys(MOV).filter(c=>MOV[c].v===2).sort();
 const todasProntas=()=>compsImp().every(c=>linAllOk[c]);
 const todasFichas=()=>[...state.fichas].sort((a,b)=>(a.competencia||"").localeCompare(b.competencia||"")||(a.assistente||"").localeCompare(b.assistente||"","pt-BR"));
@@ -796,12 +824,12 @@ function mvAtual(){const m=MOV[state.comp];if(!m)return null;if(m.v!==2)return m
   const rows=Object.values(LIN).sort((a,b)=>a.empresa.localeCompare(b.empresa)||a.nome.localeCompare(b.nome,"pt-BR"));
   const mk=(tipo,docs)=>({docs,flags:FLAGS.map(f=>({label:f.label,bom:f.bom})),rows:rows.filter(r=>r.tipo===tipo).map(r=>({id:r.id,comp:r.comp||state.comp,mat:r.matricula,obs:r.obs||"",adm:r.adm||"",funcao:r.funcao||"",just:r.just||{},obra:r.empresa,nome:r.nome,data:r.data,st:docs.map(d=>(r.st||{})[d.code]||""),fl:FLAGS.map(f=>(r.fl||{})[f.k]||"")}))});
   const v={...m,adm:mk("adm",DOCS_ADM),dem:mk("dem",DOCS_DEM),empresas:{}};mvMemo={k,v};return v}
-function subLinhas(){if(!state.db||linComp===state.comp)return;linUnsub&&linUnsub();for(const k in LIN)delete LIN[k];linVer++;linLoaded=false;linComp=state.comp;const comp=state.comp;
+function subLinhas(){if(ehAssist())return subLinhasAss();if(!state.db||linComp===state.comp)return;linUnsub&&linUnsub();for(const k in LIN)delete LIN[k];linVer++;linLoaded=false;linComp=state.comp;const comp=state.comp;
   linUnsub=state.db.collection("movimentacoes/"+comp+"/linhas").onSnapshot(snap=>{if(comp!==linComp)return;const ids=new Set();
     for(const d of snap.docs){ids.add(d.id);if(dirtyRows.has(d.id))continue;LIN[d.id]=legAdm({...structuredClone(d.data()),id:d.id})}
     for(const k of Object.keys(LIN))if(!ids.has(k)&&!dirtyRows.has(k))delete LIN[k];linVer++;linLoaded=true;softRender()},()=>{linLoaded=true;softRender()})}
 function softRender(){const a=document.activeElement;if(state.view==="fichas"&&$("#editor")?.contains(a)){const f=curF();if(f)refreshCalc(f);return}
-  if(a&&(a.dataset.obsrow||a.dataset.assist||a.dataset.mf==="q"))return;render();if(movF.card&&!cardRoot.contains(document.activeElement))renderCard()}
+  if(a&&(a.dataset.obsrow||a.dataset.assist||a.dataset.mf==="q"||a.dataset.defesa!=null))return;render();if(movF.card&&!cardRoot.contains(document.activeElement))renderCard()}
 
 function parseLista(X,wb){for(const n of wb.SheetNames){const rows=X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null});
   const hi=rows.findIndex(r=>r&&r.some(v=>norm(v)==="nome do funcionario"));if(hi<0)continue;const H=rows[hi].map(norm);const ix=k=>H.indexOf(k);
@@ -901,7 +929,7 @@ function setRow(id,fn,quiet){const r=LIN[id];if(!r||!state.canWrite)return;fn(r)
 async function saveRow(r){const {id,...b}=r;try{await state.db.doc(`movimentacoes/${r.comp}/linhas/${id}`).set(JSON.parse(JSON.stringify(b)))}
   catch(e){imp.erro="Não foi possível salvar a última marcação. Tente de novo.";rMov()}finally{dirtyRows.delete(id)}}
 const docsT=t=>t==="adm"?DOCS_ADM:DOCS_DEM;
-function rowStat(r){const ds=docsRow(r);const o={C:0,P:0,NC:0,NA:0,vazio:0};for(const d of ds){const v=(r.st||{})[d.code];if(o[v]!=null)o[v]++;else o.vazio++}o.ap=o.C+o.P+o.NC;o.ind=o.ap?o.C/o.ap:null;o.ok=o.vazio===0;return o}
+function rowStat(r){const ds=docsRow(r);const o={C:0,P:0,NC:0,NA:0,vazio:0};for(const d of ds){const v=stEf(r,d.code);if(o[v]!=null)o[v]++;else o.vazio++}o.ap=o.C+o.P+o.NC;o.ind=o.ap?o.C/o.ap:null;o.ok=o.vazio===0;return o}
 function fichaDe(e){return state.fichas.find(x=>x.competencia===state.comp&&(x.obra===e||empresaDe(x.obra)===e))}
 function rMov(){
   const el=$("#v-movimentacoes");const m=MOV[state.comp];const v2=m&&m.v===2;const mv=mvAtual();
@@ -989,7 +1017,7 @@ function renderCard(){const id=movF.card;const r=id&&LIN[id];if(!r){fecharCard()
    <div class="pcard-b">
     <section><div class="row" style="justify-content:space-between"><h3>Indicadores</h3>${s.vazio&&state.canWrite?`<button class="btn sm" data-callc title="Marca como C os documentos ainda sem marcação">Restantes = C</button>`:""}</div>
      <p class="hint">C conforme · P parcial · NC não conforme · NA não se aplica. Clique de novo para desmarcar.</p>${r.tipo==="adm"?`<div class="fld flg" style="margin:6px 0 8px"><span class="q">Cargo administrativo?</span><span class="d">Define se a Declaração de Inclusão no Plano Bradesco se aplica a este colaborador${r.funcao?" (função: "+esc(r.funcao)+")":""}${r.admin===undefined?" (sugestão pelo departamento: "+(cargoAdm(r)?"Sim":"Não")+")":""}.</span><span class="seg2">${["Sim","Não"].map(o=>`<button type="button" data-cadm="${o}" aria-pressed="${cargoAdm(r)===(o==="Sim")}" ${w}>${o}</button>`).join("")}</span></div>`:""}
-     <div>${(()=>{let g0="";return ds.map(d=>{const v=(r.st||{})[d.code]||"";const gh=d.g&&d.g!==g0?(g0=d.g,`<h4 class="grp">${esc(d.g)}</h4>`):"";return gh+`<div class="dk"><span class="cd">${d.code}</span><span>${esc(d.label)}${d.nota?`<div class="dnota">${esc(d.nota)}</div>`:""}${jnoteHTML(r,d)}</span><span class="seg" role="group" aria-label="${esc(d.label)}">${["C","P","NC","NA"].map(o=>`<button type="button" data-cst="${d.code}" data-v="${o}" aria-pressed="${v===o}" ${w}>${o}</button>`).join("")}</span></div>`}).join("")})()}</div></section>
+     <div>${(()=>{let g0="";return ds.map(d=>{const v=(r.st||{})[d.code]||"";const gh=d.g&&d.g!==g0?(g0=d.g,`<h4 class="grp">${esc(d.g)}</h4>`):"";return gh+`<div class="dk"><span class="cd">${d.code}</span><span>${esc(d.label)}${d.nota?`<div class="dnota">${esc(d.nota)}</div>`:""}${jnoteHTML(r,d)}${resolvHTML(r,d.code)}</span><span class="seg" role="group" aria-label="${esc(d.label)}">${["C","P","NC","NA"].map(o=>`<button type="button" data-cst="${d.code}" data-v="${o}" aria-pressed="${v===o}" ${w}>${o}</button>`).join("")}</span></div>`}).join("")})()}</div></section>
     <section><h3>Pasta e organização</h3><p class="hint">Responda cada pergunta com Sim ou Não. A resposta fica <b class="g">verde</b> quando está regular e <b class="r">vermelha</b> quando é uma ocorrência a corrigir.</p><div class="det2">${FLAGS.map(f=>{const v=(r.fl||{})[f.k]||"";return `<div class="fld flg"><span class="q">${esc(f.q)}</span><span class="d">${esc(f.d)}</span><span class="seg2">${["Sim","Não"].map(o=>`<button type="button" data-cflag="${f.k}" data-val="${o}" aria-pressed="${v===o}" class="${v===o?(o===f.bom?"good":"bad"):""}" ${w}>${o}</button>`).join("")}</span></div>`}).join("")}</div></section>
     <section><h3>Observações</h3><textarea class="inp" id="card-obs" data-obsrow="${esc(id)}" rows="4" placeholder="Ex.: TRCT sem assinatura, ASO na pasta de outro funcionário" ${w}>${esc(r.obs||"")}</textarea></section>
    </div>
@@ -1091,7 +1119,7 @@ const ESSENC=new Set(["PE2","AD1","AD2","AD7","D1","D3"]);
 const ITEM_DOC={AD2:9,AD7:11,D1:21,D2:21,D3:21,D4:21,D5:23,D6:23};
 const rowsEmp=e=>Object.values(LIN).filter(r=>r.empresa===e);
 function sigEmp(e){const s=JSON.stringify(rowsEmp(e).sort((a,b)=>a.id<b.id?-1:1).map(r=>[r.id,r.st||{},r.fl||{}]));let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return String(h)}
-function cntDocs(rows,codes){const o={C:0,P:0,NC:0};for(const r of rows)for(const c of codes){const v=(r.st||{})[c];if(o[v]!=null)o[v]++}return o}
+function cntDocs(rows,codes){const o={C:0,P:0,NC:0};for(const r of rows)for(const c of codes){const v=stEf(r,c);if(o[v]!=null)o[v]++}return o}
 function cntFlag(rows,k){const F=FLAGS.find(x=>x.k===k);const o={C:0,P:0,NC:0};for(const r of rows){const v=(r.fl||{})[k];if(!v)continue;if(v===F.bom)o.C++;else if(k==="pasta")o.NC++;else o.P++}return o}
 function resItem(o,todos){const ap=o.C+o.P+o.NC;if(!ap)return null;if(todos)return o.C===ap?"C":o.C/ap>=.5?"P":"NC";const r=o.C/ap;return r>=.9?"C":r>=.5?"P":"NC"}
 const nomes=l=>{const n=l.map(r=>r.nome);return n.slice(0,5).join(", ")+(n.length>5?` e mais ${n.length-5}`:"")};
@@ -1118,20 +1146,20 @@ function gerarFicha(e){if(!e||!state.canWrite)return;
   const pastaNao=rows.filter(r=>(r.fl||{}).pasta==="Não");
   if(pastaNao.length){const p=prev["pasta"];novas.push({id:p?.id||uid(),auto:true,key:"pasta",item:"1",falha:`Pasta não localizada para ${pastaNao.length} de ${rows.length} colaboradores.`,prioridade:"Alta",funcionario:nomes(pastaNao),prazo:p?.prazo||prazoPara(f.data,"Alta"),situacao:p?.situacao||"Aberta",correcao:p?.correcao||""})}
   for(const [tipo,docs,lst] of [["adm",DOCS_ADM,ra],["dem",DOCS_DEM,rd]])for(const d of docs){
-    const nc=lst.filter(r=>(r.st||{})[d.code]==="NC"),pp=lst.filter(r=>(r.st||{})[d.code]==="P");const ap=lst.filter(r=>["C","P","NC"].includes((r.st||{})[d.code])).length;
+    const nc=lst.filter(r=>stEf(r,d.code)==="NC"),pp=lst.filter(r=>stEf(r,d.code)==="P");const ap=lst.filter(r=>["C","P","NC"].includes(stEf(r,d.code))).length;
     const item=String(ITEM_DOC[d.code]||(tipo==="adm"?8:21)),quem=tipo==="adm"?"admissões":"desligamentos";
     for(const [grp,lvl,pr,txt] of [[nc,"NC",ESSENC.has(d.code)?"Alta":"Média","não conforme"],[pp,"P","Baixa","parcial"]]){if(!grp.length)continue;const key=d.code+"-"+lvl;const p=prev[key];
       novas.push({id:p?.id||uid(),auto:true,key,item,falha:`${d.label}: ${txt} em ${grp.length} de ${ap} ${quem}.`,prioridade:p?.prioridade||pr,funcionario:nomes(grp),prazo:p?.prazo||prazoPara(f.data,p?.prioridade||pr),situacao:p?.situacao||"Aberta",correcao:p?.correcao||""})}}
   const ordem={Alta:0,"Média":1,Baixa:2};novas.sort((a,b)=>ordem[a.prioridade]-ordem[b.prioridade]);
   f.ncs=[...(f.ncs||[]).filter(n=>!n.auto),...novas];
   // movimentações conferidas
-  f.func=[...(f.func||[]).filter(x=>!x.auto),...rows.sort((a,b)=>a.tipo.localeCompare(b.tipo)||a.nome.localeCompare(b.nome,"pt-BR")).map(r=>{const ds=docsRow(r);const vs=ds.map(d=>(r.st||{})[d.code]);
+  f.func=[...(f.func||[]).filter(x=>!x.auto),...rows.sort((a,b)=>a.tipo.localeCompare(b.tipo)||a.nome.localeCompare(b.nome,"pt-BR")).map(r=>{const ds=docsRow(r);const vs=ds.map(d=>stEf(r,d.code));
     const nc=ds.filter((d,i)=>vs[i]==="NC").map(d=>d.label),p=ds.filter((d,i)=>vs[i]==="P").map(d=>d.label);const na=ds.filter((d,i)=>vs[i]==="NA").map(d=>d.label+" ("+(((r.just||{})[d.code])||"sem justificativa")+")");
     return {id:r.id,auto:true,mov:r.tipo==="adm"?"Admissão":"Desligamento",nome:r.nome,funcao:r.funcao||"",matricula:r.matricula||"",data:r.data||"",
       docs:(r.fl||{}).pasta==="Não"?"Não localizada":nc.length||p.length?"Pendente":vs.every(Boolean)?"Completa":"",
       pendencias:[nc.length?"NC: "+nc.join(", "):"",p.length?"P: "+p.join(", "):"",na.length?"NA: "+na.join("; "):"",r.obs||""].filter(Boolean).join(" · ")}})];
   if(!f.parecer)f.parecer={};
-  const top=[...DOCS_ADM.map(d=>[d,ra]),...DOCS_DEM.map(d=>[d,rd])].map(([d,l])=>[d.label,l.filter(r=>(r.st||{})[d.code]==="NC").length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const top=[...DOCS_ADM.map(d=>[d,ra]),...DOCS_DEM.map(d=>[d,rd])].map(([d,l])=>[d.label,l.filter(r=>stEf(r,d.code)==="NC").length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,4);
   if(!f.parecer.falhas||f.parecer.falhasAuto===f.parecer.falhas){f.parecer.falhas=top.length?"Documentos com mais NC: "+top.map(([l,n])=>`${l} (${n})`).join("; ")+".":"";f.parecer.falhasAuto=f.parecer.falhas}
   f.auto={sig:sigEmp(e),em:new Date().toISOString(),items:autoItems};
   schedule(f,0);return f}
@@ -1316,7 +1344,7 @@ try{const q=new URLSearchParams(location.search).get("base"),b=q||localStorage.g
 const unsubs=[];
 function dbBase(db){const pre=()=>BASES[state.base].path;
   return {doc:p=>db.doc(pre()+p),
-          collection:p=>{const c=db.collection(pre()+p);return {onSnapshot:(ok,err)=>{const u=c.onSnapshot(ok,err);unsubs.push(u);return u},get:()=>c.get()}}}}
+          collection:p=>{const c=db.collection(pre()+p);return {onSnapshot:(ok,err)=>{const u=c.onSnapshot(ok,err);unsubs.push(u);return u},get:()=>c.get(),where:(f,o,v)=>({onSnapshot:(ok,err)=>{const u=c.where(f,o,v).onSnapshot(ok,err);unsubs.push(u);return u}})}}}}
 function refreshEmpresas(){const b=BASES[state.base];
   if(!b.dinamica){if(EMPRESAS.length!==EMPRESAS_RIOAVE.length||EMPRESAS.some((e,i)=>e!==EMPRESAS_RIOAVE[i])){EMPRESAS.length=0;EMPRESAS.push(...EMPRESAS_RIOAVE)}return}
   const set=new Set();for(const r of Object.values(LIN))if(r.empresa)set.add(r.empresa);
@@ -1336,11 +1364,330 @@ function trocarBase(id){if(!BASES[id]||id===state.base)return;
   state.fichas=[];state.loaded=false;state.sel=null;
   for(const k of Object.keys(MOV))delete MOV[k];for(const k of Object.keys(LIN))delete LIN[k];
   for(const k of Object.keys(LINALL))delete LINALL[k];for(const k of Object.keys(linAllUn))delete linAllUn[k];for(const k of Object.keys(linAllOk))delete linAllOk[k];
-  mvMemo={k:"",v:null};mvTodasMemo={k:"",v:null};linComp=null;linLoaded=false;linVer++;linAllVer++;
+  mvMemo={k:"",v:null};mvTodasMemo={k:"",v:null};linComp=null;linLoaded=false;linVer++;linAllVer++;resetPerfis();
   imp.pend=null;imp.ok="";imp.erro="";imp.salvando="";Object.assign(movF,{emp:"",cls:"",q:"",open:null,ids:[],card:null,delConf:null});envio.view=null;
   aplicarBase();const dm=document.querySelector("#dbmsg");if(dm)dm.hidden=true;
   if(state.db)assinar();else state.loaded=true;
   render()}
+/* =====================================================================================
+   PERFIS (login Google), RANKING, PENDÊNCIAS E USUÁRIOS
+   - Só valem na versão do GitHub (window.AUTH_ON). No artefato do Claude todos são "analista".
+   - Analista: vê e edita tudo.  Assistente: vê as notas de todas as obras (ranking) e as pendências
+     das suas obras, e só pode marcar "resolvido" (isso não altera a nota).
+   ===================================================================================== */
+const AUTH_ON=!!window.AUTH_ON;
+state.perfil=AUTH_ON?null:"analista";state.user=null;state.empresasUser=[];state.auth=null;state.dbRaw=state.dbRaw||null;
+const VIEWS_PERM={analista:["painel","movimentacoes","fichas","relatorio","historico","pendencias","usuarios"],assistente:["painel","pendencias"]};
+const ehAnalista=()=>state.perfil==="analista",ehAssist=()=>state.perfil==="assistente";
+const RANK={},RESOLV={},DEFS={},FECH={},USERS={};let defUn=null;const rk={metrica:"aj",filtro:"abertas",coll:{}};
+let resComp=null,resUn=null,rankTimer=null,usersSub=false,usersUn=null;const rankJson={};
+function resetPerfis(){for(const c of Object.keys(resAllUn)){try{resAllUn[c]()}catch(_){}delete resAllUn[c]}for(const k of Object.keys(RESOLV_ALL))delete RESOLV_ALL[k];for(const k of Object.keys(resAllOk))delete resAllOk[k];for(const k of Object.keys(RANK))delete RANK[k];for(const k of Object.keys(RESOLV))delete RESOLV[k];for(const k of Object.keys(DEFS))delete DEFS[k];for(const k of Object.keys(FECH))delete FECH[k];resComp=null;for(const k of Object.keys(rankJson))delete rankJson[k];for(const u of [resUn,defUn])if(u){try{u()}catch(_){}}resUn=defUn=null}
+function aplicarPerfil(){document.body.dataset.perfil=state.perfil||"";document.body.dataset.auth=AUTH_ON?"1":"";
+  const u=document.querySelector("#usr");if(u){u.innerHTML=(AUTH_ON&&state.user)?`<div class="usr-n">${esc(state.user.nome)}</div><div class="small muted">${esc(state.user.email)}</div><div class="row" style="margin-top:6px"><span class="pill ${ehAnalista()?"p-bom":"p-none"}">${ehAnalista()?"Analista":ehAssist()?"Assistente":"Sem acesso"}</span><button class="btn sm ghost" data-trocar>Trocar senha</button><button class="btn sm ghost" data-sair>Sair</button></div>`:""}
+  if(!ehAnalista())state.canWrite=false;
+  if(state.perfil&&!(VIEWS_PERM[state.perfil]||[]).includes(state.view)){location.hash="#painel"}}
+
+/* ---------- tela de entrada: e-mail (ou CPF) + senha, o mesmo método do Apontamento Diário ----------
+   Barreira simples contra acesso casual (não é controle de segurança real): a senha é conferida no navegador
+   (SHA-256) e o banco continua aberto. Senha padrão compartilhada até a pessoa trocar a dela no primeiro acesso. */
+const DEFAULT_HASH="952dc2d36c52ec57a021941595ad98dc7bdceae62d92e9850aad8e926b7daaf3";
+const ADMIN_EMAILS=["gabrielle.santos@rioave.com.br"];   /* entram sempre como analista */
+const LOGIN_KEY="auditoria-dp:login";
+const soDig=t=>String(t||"").replace(/\D+/g,"");
+const ehCpfTxt=t=>{t=String(t||"").trim();return /^[\d.\-\s]+$/.test(t)&&soDig(t).length===11};
+const normId=t=>ehCpfTxt(t)?soDig(t):String(t||"").trim().toLowerCase();
+const idLegivel=id=>/^\d{11}$/.test(id)?id.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,"$1.$2.$3-$4"):id;
+async function sha256Hex(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const gate=document.createElement("div");gate.id="gate";gate.className="gate";gate.hidden=true;document.body.appendChild(gate);
+function mostrarGate(modo,extra){const logo=document.querySelector(".top .logo-light")?.src||"";gate.hidden=false;document.body.style.overflow="hidden";
+  const corpo={carregando:`<p class="muted">Carregando…</p>`,
+    login:`<p class="muted">Entre com o seu e-mail Rio Ave (ou CPF) para acessar o painel.</p>
+      <input class="inp" id="lg-id" placeholder="e-mail ou CPF" autocomplete="username" spellcheck="false">
+      <input class="inp" id="lg-pw" type="password" placeholder="Senha" autocomplete="current-password">
+      <button class="btn primary" data-entrar>Entrar</button><div class="status err" id="lg-err">${esc(extra||"")}</div>
+      <p class="small muted">Essa tela é só uma barreira simples contra acesso casual, não é um controle de segurança real. O que cada pessoa vê (administrador, analista ou assistente) depende do cadastro em Usuários.</p>`}[modo]||"";
+  gate.innerHTML=`<div class="gate-box"><img alt="" src="${logo}" style="height:46px;width:auto;max-width:100%;align-self:flex-start;object-fit:contain;margin-bottom:10px"><h1>Conformidade Documental</h1><div class="eyebrow">Departamento Pessoal</div>${corpo}</div>`;
+  if(modo==="login")setTimeout(()=>document.querySelector("#lg-id")?.focus(),50)}
+function esconderGate(){gate.hidden=true;gate.innerHTML="";document.body.style.overflow=""}
+const erroLogin=m=>{const e=document.querySelector("#lg-err");if(e)e.textContent=m;const b=document.querySelector("[data-entrar]");if(b)b.disabled=false};
+const lerUsuario=async id=>{const sn=await state.dbRaw.doc("usuarios/"+id).get();return sn&&sn.exists?sn.data():null};
+async function doLogin(){const id=normId(document.querySelector("#lg-id")?.value),pw=document.querySelector("#lg-pw")?.value||"";
+  if(!id||!pw)return erroLogin("Preencha e-mail e senha.");
+  const b=document.querySelector("[data-entrar]");if(b)b.disabled=true;
+  let u=null;try{u=await lerUsuario(id)}catch(_){return erroLogin("Não foi possível consultar o cadastro. Verifique a conexão e tente de novo.")}
+  const adm=ADMIN_EMAILS.includes(id),cad=!!(u&&u.perfil);
+  if(!adm&&!cad)return erroLogin("Esse e-mail ou CPF não está cadastrado. Peça ao DP para te incluir em Usuários.");
+  if(u&&u.ativo===false)return erroLogin("Este usuário está desativado. Fale com o DP.");
+  const h=await sha256Hex(pw),esp=(u&&u.senhaHash)||DEFAULT_HASH;
+  if(h!==esp)return erroLogin("Senha incorreta.");
+  try{sessionStorage.setItem(LOGIN_KEY,id)}catch(_){}
+  entrar(id,u,esp===DEFAULT_HASH)}
+function entrar(id,u,senhaPadrao){const adm=ADMIN_EMAILS.includes(id);
+  state.user={id,email:idLegivel(id),nome:(u&&u.nome)||id.split("@")[0].replace(/[._]/g," ")};
+  state.perfil=adm||(u&&u.perfil==="analista")?"analista":"assistente";state.empresasUser=(u&&u.empresas)||[];
+  aplicarPerfil();esconderGate();iniciarBase(state.dbRaw);route();
+  if(senhaPadrao)abrirSenha(true)}
+async function iniciarLogin(dbRaw){state.dbRaw=dbRaw;
+  let id=null;try{id=sessionStorage.getItem(LOGIN_KEY)}catch(_){}
+  if(id){try{const u=await lerUsuario(id);if((ADMIN_EMAILS.includes(id)||(u&&u.perfil))&&!(u&&u.ativo===false)){entrar(id,u,false);return}}catch(_){}}
+  mostrarGate("login")}
+function sairLogin(){try{sessionStorage.removeItem(LOGIN_KEY)}catch(_){}location.reload()}
+/* trocar minha senha */
+const pwd=document.createElement("div");pwd.id="pwd";pwd.className="gate";pwd.hidden=true;document.body.appendChild(pwd);
+function abrirSenha(primeiro){pwd.hidden=false;
+  pwd.innerHTML=`<div class="gate-box"><h1 style="font-size:20px">Trocar minha senha</h1><p class="muted small" style="margin:0">Vale só para o seu login (${esc(state.user.email)}).</p>
+   ${primeiro?`<div class="banner"><b>Primeiro acesso:</b> você entrou com a senha padrão. Escolha agora a sua senha pessoal (mínimo de 6 caracteres, diferente da padrão).</div>`:""}
+   <input class="inp" id="ps-atual" type="password" placeholder="Senha atual" autocomplete="current-password"><input class="inp" id="ps-nova" type="password" placeholder="Nova senha (mín. 6 caracteres)" autocomplete="new-password"><input class="inp" id="ps-nova2" type="password" placeholder="Confirmar nova senha" autocomplete="new-password">
+   <div class="status err" id="ps-err"></div><div class="row"><button class="btn primary" data-psalvar>Salvar</button><button class="btn ghost" data-pscancel>${primeiro?"Depois":"Cancelar"}</button></div></div>`;
+  setTimeout(()=>document.querySelector("#ps-atual")?.focus(),50)}
+async function salvarSenha(){const err=m=>{document.querySelector("#ps-err").textContent=m};
+  const at=document.querySelector("#ps-atual").value,n1=document.querySelector("#ps-nova").value,n2=document.querySelector("#ps-nova2").value;
+  if(!at||!n1)return err("Preencha a senha atual e a nova.");if(n1.length<6)return err("A nova senha precisa ter pelo menos 6 caracteres.");if(n1!==n2)return err("A confirmação não confere com a nova senha.");
+  let u=null;try{u=await lerUsuario(state.user.id)}catch(_){return err("Não foi possível consultar o cadastro. Tente de novo.")}
+  const esp=(u&&u.senhaHash)||DEFAULT_HASH;if(await sha256Hex(at)!==esp)return err("A senha atual não confere.");
+  const h=await sha256Hex(n1);if(h===DEFAULT_HASH)return err("Escolha uma senha diferente da padrão.");
+  const campos={senhaHash:h,senhaEm:new Date().toISOString()};if(!(u&&u.perfil)){campos.email=state.user.id;campos.nome=state.user.nome;campos.perfil=state.perfil;campos.empresas=state.empresasUser||[]}
+  try{await state.dbRaw.doc("usuarios/"+state.user.id).update(campos);pwd.hidden=true;pwd.innerHTML=""}catch(_){err("Não foi possível salvar a senha. Tente de novo.")}}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.hasAttribute("data-entrar"))doLogin();
+  if(t.hasAttribute("data-sair"))sairLogin();
+  if(t.hasAttribute("data-trocar"))abrirSenha(false);
+  if(t.hasAttribute("data-psalvar"))salvarSenha();
+  if(t.hasAttribute("data-pscancel")){pwd.hidden=true;pwd.innerHTML=""}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest&&e.target.closest("#gate")&&document.querySelector("#lg-id"))doLogin();
+  if(e.key==="Enter"&&e.target.closest&&e.target.closest("#pwd"))salvarSenha()});
+
+/* ---------- assinaturas por perfil ---------- */
+function assinar(){if(ehAssist())assinarAss();else{assinarAnalista();assinarExtras()}}
+function assinarExtras(){const db=state.db;subFech();
+  db.collection("ranking").onSnapshot(snap=>{for(const k of Object.keys(RANK))delete RANK[k];for(const d of snap.docs)RANK[d.id]=structuredClone(d.data());if(state.loaded)softRender()},()=>{});
+  if(AUTH_ON&&state.dbRaw&&!usersSub){usersSub=true;usersUn=state.dbRaw.collection("usuarios").onSnapshot(snap=>{for(const k of Object.keys(USERS))delete USERS[k];for(const d of snap.docs)USERS[d.id]={email:d.id,...structuredClone(d.data())};if(state.view==="usuarios")render()},()=>{})}}
+function assinarAss(){const db=state.db;subLinhas();subResolv();subFech();
+  db.collection("ranking").onSnapshot(snap=>{for(const k of Object.keys(RANK))delete RANK[k];for(const d of snap.docs)RANK[d.id]=structuredClone(d.data());state.loaded=true;softRender()},
+    ()=>{state.loaded=true;const m=document.querySelector("#dbmsg");m.hidden=false;m.textContent="Não foi possível carregar o ranking.";render()})}
+function subLinhasAss(){if(!state.db||linComp===state.comp)return;linUnsub&&linUnsub();for(const k of Object.keys(LIN))delete LIN[k];linVer++;linLoaded=false;linComp=state.comp;const comp=state.comp;
+  const emps=(state.empresasUser||[]).filter(Boolean);if(!emps.length){linLoaded=true;return}
+  const parts={};let pend=emps.length;
+  const uns=emps.map(e=>{let first=true;return state.db.collection("movimentacoes/"+comp+"/linhas").where("empresa","==",e).onSnapshot(snap=>{if(comp!==linComp)return;
+    parts[e]={};for(const d of snap.docs)parts[e][d.id]=legAdm({...structuredClone(d.data()),id:d.id});
+    for(const k of Object.keys(LIN))delete LIN[k];for(const p of Object.values(parts))Object.assign(LIN,p);linVer++;
+    if(first){first=false;pend--}if(pend<=0)linLoaded=true;softRender()},()=>{if(first){first=false;pend--}if(pend<=0)linLoaded=true;softRender()})});
+  linUnsub=()=>uns.forEach(u=>{try{u&&u()}catch(_){}})}
+function subFech(){state.db.collection("fechamentos").onSnapshot(snap=>{for(const k of Object.keys(FECH))delete FECH[k];for(const d of snap.docs)FECH[d.id]=structuredClone(d.data());linVer++;linAllVer++;if(state.loaded)softRender()},()=>{})}
+function subResolv(){if(!state.db||resComp===state.comp)return;for(const u of [resUn,defUn])if(u){try{u()}catch(_){}}resUn=defUn=null;
+  for(const k of Object.keys(RESOLV))delete RESOLV[k];for(const k of Object.keys(DEFS))delete DEFS[k];resComp=state.comp;const comp=state.comp;
+  const liga=(nome,alvo)=>{const col="movimentacoes/"+comp+"/"+nome,parts={};
+    const aplica=()=>{for(const k of Object.keys(alvo))delete alvo[k];for(const p of Object.values(parts))Object.assign(alvo,p);linVer++;softRender()};
+    if(ehAssist()){const uns=(state.empresasUser||[]).filter(Boolean).map(e=>state.db.collection(col).where("empresa","==",e).onSnapshot(snap=>{if(comp!==resComp)return;parts[e]={};for(const d of snap.docs)parts[e][d.id]=d.data();aplica()},()=>{}));return()=>uns.forEach(u=>{try{u&&u()}catch(_){}})}
+    return state.db.collection(col).onSnapshot(snap=>{if(comp!==resComp)return;parts.all={};for(const d of snap.docs)parts.all[d.id]=d.data();aplica()},()=>{})};
+  resUn=liga("resolvidos",RESOLV);defUn=liga("defesas",DEFS)}
+
+/* ---------- ranking por obra e por mês (as notas são publicadas pelo analista; todos leem) ---------- */
+function idxMov(rs){let C=0,ap=0;for(const r of rs){const o=rowStat(r);C+=o.C;ap+=o.ap}return ap?C/ap:null}
+function linhasComp(comp){return comp===state.comp?Object.values(LIN):Object.values(LINALL[comp]||{})}
+function rankingDe(comp){const rows=linhasComp(comp),m=MOV[comp]||{},semL=m.semMov||[],fichas=state.fichas.filter(f=>f.competencia===comp);const obras={};
+  const emps=new Set([...rows.map(r=>r.empresa),...fichas.map(f=>f.obra&&empresaDe(f.obra)).filter(Boolean),...semL]);
+  for(const e of emps){if(!e)continue;const rs=rows.filter(r=>r.empresa===e),ff=fichas.filter(f=>f.obra===e||empresaDe(f.obra)===e);let dC=0,dAp=0;for(const r of rs){const o=rowStat(r);dC+=o.C;dAp+=o.ap}
+    const vf=ff.map(f=>calc(f).ind).filter(x=>x!=null);const ass=(m.assistentes||{})[e]||(ff.find(f=>f.assistente)||{}).assistente||"";
+    obras[slug(e)]={empresa:e,assistente:ass,indFicha:vf.length?vf.reduce((a,b)=>a+b,0)/vf.length:null,indMov:idxMov(rs),C:dC,ap:dAp,movs:rs.length,adm:rs.filter(r=>r.tipo==="adm").length,dem:rs.filter(r=>r.tipo==="dem").length,conf:rs.filter(r=>rowStat(r).ok).length,sem:semL.includes(e)&&!rs.length}}
+  return obras}
+function agendaRanking(){if(!ehAnalista()||!state.canWrite||!state.db||!state.loaded||!linLoaded||!resAllOk[state.comp])return;clearTimeout(rankTimer);rankTimer=setTimeout(()=>{publicarRanking(state.comp);for(const c of Object.keys(linAllOk))if(linAllOk[c]&&resAllOk[c]&&c!==state.comp)publicarRanking(c)},2500)}
+async function publicarRanking(comp){if(!ehAnalista()||!state.db)return;const obras=rankingDe(comp);if(!Object.keys(obras).length)return;const j=JSON.stringify(obras);
+  if(rankJson[comp]===j)return;if(RANK[comp]&&JSON.stringify(RANK[comp].obras)===j){rankJson[comp]=j;return}
+  try{await state.db.doc("ranking/"+comp).set({comp,atualizadoEm:new Date().toISOString(),obras});rankJson[comp]=j}catch(_){}}
+async function publicarTodosRankings(){if(!ehAnalista())return;garantirTodas();let n=0;
+  for(const c of new Set([...compsImp(),...state.fichas.map(f=>f.competencia).filter(Boolean)])){if((c!==state.comp&&!linAllOk[c])||!resAllOk[c])continue;await publicarRanking(c);n++}return n}
+/* Nota ajustada ao volume: (C + k·m) ÷ (ap + k). C = documentos conformes da obra, ap = documentos aplicáveis (C+P+NC),
+   m = índice do grupo no mês, k = peso de K_PESO movimentações (em documentos). Poucas movimentações → nota puxada para a
+   média do grupo; muitas movimentações → vale a nota real da obra. Peso = % das movimentações do mês. */
+const K_PESO=10,PESO_FICHA=0.5;   /* nota final = PESO_FICHA × ficha + (1 − PESO_FICHA) × movimentações ajustada */
+const notaFinal=(f,a)=>f!=null&&a!=null?PESO_FICHA*f+(1-PESO_FICHA)*a:(f!=null?f:a!=null?a:null);
+function enriquece(map){const ents=Object.values(map);const tm=ents.reduce((s,x)=>s+(x.movs||0),0),tc=ents.reduce((s,x)=>s+(x.C||0),0),ta=ents.reduce((s,x)=>s+(x.ap||0),0);
+  const m=ta?tc/ta:null,k=tm&&ta?K_PESO*(ta/tm):0,o={};
+  for(const [id,x] of Object.entries(map))o[id]={...x,peso:tm&&x.movs!=null?x.movs/tm:null,indAj:(m!=null&&x.ap>0)?(x.C+k*m)/(x.ap+k):null};for(const x of Object.values(o))x.indFinal=notaFinal(x.indFicha,x.indAj);return o}
+function rankDados(comp){const b=(ehAnalista()&&state.loaded&&resAllOk[comp]&&((comp===state.comp&&linLoaded)||linAllOk[comp]))?rankingDe(comp):((RANK[comp]||{}).obras||{});return enriquece(b)}
+function rankComps(){return [...new Set([...Object.keys(RANK),...(ehAnalista()?[state.comp,...compsImp(),...state.fichas.map(f=>f.competencia)]:[])])].filter(Boolean).sort()}
+const ordNota=(a,b,k)=>((b[k]??-1)-(a[k]??-1));
+function posicoes(ents,k){const v=ents.filter(x=>x[k]!=null).sort((a,b)=>ordNota(a,b,k));const o={};let p=0,ult=null,n=0;for(const x of v){n++;if(x[k]!==ult){p=n;ult=x[k]}o[x.empresa]=p}return o}
+const medalha=p=>p===1?"🥇":p===2?"🥈":p===3?"🥉":p?p+"º":"—";
+function rankingCard(){if(ehAnalista())garantirTodas();const comps=rankComps();if(!comps.length)return `<div class="card sec"><h2>Ranking por obra</h2><div class="empty">O ranking aparece assim que o DP fechar as primeiras notas do mês.</div></div>`;
+  const comp=comps.includes(state.comp)?state.comp:comps[comps.length-1];const dados=rankDados(comp);const ents=Object.values(dados);
+  const prev=comps.filter(c=>c<comp).pop(),dprev=prev?rankDados(prev):{};const prevBy=Object.fromEntries(Object.values(dprev).map(x=>[x.empresa,x]));
+  const pos=posicoes(ents,"indFinal");
+  const ord=[...ents].sort((a,b)=>ordNota(a,b,"indFinal")||a.empresa.localeCompare(b.empresa,"pt-BR"));
+  const meus=new Set(state.empresasUser||[]);const dl=(a,b)=>a==null||b==null?"—":`<span style="color:${a-b>0?"var(--ok)":a-b<0?"var(--bad)":"inherit"}">${pp(a-b)}</span>`;
+  const tm=ents.reduce((s,x)=>s+(x.movs!=null?x.movs:x.adm+x.dem),0),tA=ents.reduce((s,x)=>s+(x.adm||0),0),tD=ents.reduce((s,x)=>s+(x.dem||0),0),tP=ents.reduce((s,x)=>s+(x.peso||0),0),tConf=ents.reduce((s,x)=>s+(x.conf||0),0);
+  const detalhe=x=>{const p=[];if(x.indFicha!=null)p.push("ficha "+pct(x.indFicha));if(x.indAj!=null)p.push("mov. "+pct(x.indAj));else if(x.sem)p.push("sem movimentação");return p.join(" · ")};
+  const linhas=ord.map(x=>{const pv=prevBy[x.empresa]||{};return `<tr${meus.has(x.empresa)?' class="meu"':""}><td class="n"><b>${medalha(pos[x.empresa])}</b></td><td><b>${esc(curtoEmp(x.empresa))}</b>${meus.has(x.empresa)?' <span class="chip">SUA OBRA</span>':""}<div class="small muted">${esc(x.assistente||"—")}</div></td>
+    <td class="n">${x.movs!=null?x.movs:x.adm+x.dem}<div class="small muted">${x.adm} adm. · ${x.dem} dem.</div></td><td class="n">${x.peso!=null?pct(x.peso):"—"}</td>
+    <td class="n">${x.indFinal!=null?"<b>"+heat(x.indFinal)+"</b>":"—"}<div class="small muted">${esc(detalhe(x))}</div></td><td>${x.indFinal!=null?pill(x.indFinal):'<span class="pill p-none">Sem nota</span>'}</td><td class="n">${dl(x.indFinal,pv.indFinal)}</td><td class="n">${x.conf} / ${x.adm+x.dem}</td></tr>`}).join("");
+  const total=ents.length?`<tr class="tot"><td></td><td><b>TOTAL</b><div class="small muted">${ents.length} obra${ents.length>1?"s":""}</div></td><td class="n"><b>${tm}</b><div class="small muted">${tA} adm. · ${tD} dem.</div></td><td class="n"><b>${pct(tP)}</b></td><td></td><td></td><td></td><td class="n"><b>${tConf} / ${tA+tD}</b></td></tr>`:"";
+  /* evolução mensal */
+  const ult=comps.slice(-12),emps=[...new Set(ult.flatMap(c=>Object.values(rankDados(c)).map(x=>x.empresa)))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+  const mat=emps.map(e=>`<tr${meus.has(e)?' class="meu"':""}><td><b>${esc(curtoEmp(e))}</b></td>${ult.map(c=>{const x=Object.values(rankDados(c)).find(y=>y.empresa===e);return `<td class="n">${x&&x.indFinal!=null?heat(x.indFinal):"—"}</td>`}).join("")}</tr>`).join("");
+  return `<div class="card sec rank"><div class="row" style="justify-content:space-between"><h2>Ranking por obra · ${esc(compLabel(comp))}</h2><span class="small muted">${comp===state.comp?"":"(a competência selecionada ainda não tem notas; mostrando a mais recente)"}</span></div>
+   <p class="hint"><b>Nota final</b> = média de duas partes: a <b>nota da ficha</b> (checklist da pasta, peso ${Math.round(PESO_FICHA*100)}%) e a <b>nota das movimentações ajustada ao volume</b> (documentos de cada colaborador, peso ${Math.round((1-PESO_FICHA)*100)}%). No ajuste, obra com poucas admissões e desligamentos tem a nota puxada para a média do grupo e, quanto mais movimentações, mais vale a nota real (referência: ${K_PESO} movimentações). Se a obra só tem uma das partes, vale a que existe. <b>Peso</b> = parte das movimentações do mês que é da obra. Variação compara com ${prev?esc(compLabel(prev)):"o mês anterior (ainda não há)"}.</p>
+   <div class="tw"><table><thead><tr><th class="n">Pos.</th><th>Obra</th><th class="n">Movimentações</th><th class="n">Peso</th><th class="n">Nota final</th><th>Classificação</th><th class="n">Variação</th><th class="n">Conferidas</th></tr></thead><tbody>${linhas||'<tr><td colspan="8" class="muted">Sem notas nesta competência.</td></tr>'}</tbody><tfoot>${total}</tfoot></table></div>
+   <div class="row" style="justify-content:space-between;margin-top:6px"><h3 style="font-size:16px">Evolução mensal da nota final</h3></div>
+   <div class="tw"><table><thead><tr><th>Obra</th>${ult.map(c=>`<th class="n">${esc(compLabel(c).slice(0,3)+"/"+c.slice(2,4))}</th>`).join("")}</tr></thead><tbody>${mat||'<tr><td class="muted">—</td></tr>'}</tbody></table></div>
+   ${ehAnalista()&&state.canWrite?`<div class="row"><button class="btn sm ghost" data-rkpub title="Recalcula e publica o ranking de todos os meses já importados">Atualizar ranking de todos os meses</button><span class="small muted" id="rkmsg"></span></div>`:""}</div>`}
+document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.rkm){rk.metrica=t.dataset.rkm;render();return}
+  if(t.hasAttribute("data-rkpub")){const m=document.querySelector("#rkmsg");if(m)m.textContent="Atualizando…";const n=await publicarTodosRankings();const m2=document.querySelector("#rkmsg");if(m2)m2.textContent="Ranking publicado ("+n+" competência"+(n===1?"":"s")+").";}});
+
+/* ---------- fechamento da auditoria por obra + prazo de 5 dias para defesa e ajustes das assistentes ---------- */
+const PRAZO_DIAS=5;
+/* Nota: um documento NC/P marcado ✓ pela assistente até o fim do prazo (prazoAte) conta como C. O analista pode recusar o ✓. */
+const RESOLV_ALL={},resAllOk={};let resAllUn={};
+function resOk(r,code){const comp=r.comp||state.comp;const map=ehAssist()?(comp===state.comp?RESOLV:{}):(RESOLV_ALL[comp]||{});const x=map[r.id+"__"+code];if(!x)return false;
+  const f=FECH[comp+"__"+slug(r.empresa)];return !!f&&(x.dia||(x.em||"").slice(0,10))<=f.prazoAte}
+function stEf(r,code){const v=(r.st||{})[code];return (v==="NC"||v==="P")&&resOk(r,code)?"C":v}
+function subResolvTodas(){if(!state.db||!ehAnalista())return;for(const c of compsImp()){if(resAllUn[c])continue;resAllOk[c]=false;RESOLV_ALL[c]={};
+  resAllUn[c]=state.db.collection("movimentacoes/"+c+"/resolvidos").onSnapshot(snap=>{const o={};for(const d of snap.docs)o[d.id]=d.data();RESOLV_ALL[c]=o;resAllOk[c]=true;linVer++;linAllVer++;softRender()},()=>{resAllOk[c]=true;linAllVer++;softRender()})}}
+const fechId=(comp,emp)=>comp+"__"+slug(emp);
+const difDias=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
+function statusFech(emp,comp){const f=FECH[fechId(comp||state.comp,emp)];if(!f)return{s:"andamento"};const hj=hoje();return hj<=f.prazoAte?{s:"prazo",f,dias:difDias(hj,f.prazoAte)}:{s:"encerrado",f}}
+const fechChip=st=>st.s==="andamento"?'<span class="pill p-none">Auditoria em andamento</span>':st.s==="prazo"?`<span class="pill" style="background:var(--warn-soft);color:var(--warn)">Prazo de defesa até ${fmtD(st.f.prazoAte)} · ${st.dias===0?"último dia":st.dias===1?"falta 1 dia":"faltam "+st.dias+" dias"}</span>`:`<span class="pill p-none">Prazo encerrado em ${fmtD(st.f.prazoAte)}</span>`;
+const fechTexto=st=>st.s==="andamento"?"O DP ainda está conferindo esta obra. Quando a auditoria for fechada, você terá "+PRAZO_DIAS+" dias para defender e ajustar.":st.s==="prazo"?"Auditoria fechada em "+fmtD(st.f.fechadoEm.slice(0,10))+". Até "+fmtD(st.f.prazoAte)+" você pode marcar o ✓ nas pendências resolvidas (cada uma passa a contar como conforme na sua nota) e escrever a sua defesa.":"O prazo acabou. As pendências marcadas com ✓ no prazo já entraram na nota; as demais continuam como estão.";
+const fz={conf:null};
+async function fecharAud(emp){if(!ehAnalista()||!state.db)return;const d={id:fechId(state.comp,emp),comp:state.comp,empresa:emp,fechadoEm:new Date().toISOString(),prazoAte:addDias(hoje(),PRAZO_DIAS),por:state.user.email,porNome:state.user.nome};
+  FECH[d.id]=d;fz.conf=null;render();try{await state.db.doc("fechamentos/"+d.id).set(d)}catch(_){delete FECH[d.id];render()}}
+async function reabrirAud(emp){if(!ehAnalista()||!state.db)return;const id=fechId(state.comp,emp),old=FECH[id];delete FECH[id];fz.conf=null;render();try{await state.db.doc("fechamentos/"+id).delete()}catch(_){FECH[id]=old;render()}}
+
+/* ---------- pendências (a assistente marca "resolvido" e escreve a defesa, só dentro do prazo; a nota não muda) ---------- */
+function pendenciasDe(r){const out=[];for(const d of docsRow(r)){const v=(r.st||{})[d.code];if(v==="NC"||v==="P")out.push({code:d.code,label:d.label,st:v})}
+  for(const f of FLAGS){const v=(r.fl||{})[f.k];if(v&&v!==f.bom)out.push({code:"fl_"+f.k,label:f.k==="pasta"?"Pasta não localizada":f.q,st:"OC"})}return out}
+const resKey=(id,code)=>id+"__"+code,resolvidoDe=(r,code)=>RESOLV[resKey(r.id,code)],defesaDe=(r,code)=>DEFS[resKey(r.id,code)];
+const resolvHTML=(r,code)=>{const x=resolvidoDe(r,code),d=defesaDe(r,code);return (x?`<div class="jnote ok">✓ Resolvido pela assistente${x.porNome?" ("+esc(x.porNome)+")":""} em ${fmtD((x.em||"").slice(0,10))}</div>`:"")+(d?`<div class="jnote">Defesa da assistente${d.porNome?" ("+esc(d.porNome)+")":""} em ${fmtD((d.em||"").slice(0,10))}: ${esc(d.texto)}</div>`:"")};
+const resolChip=r=>{const n=pendenciasDe(r).filter(p=>resolvidoDe(r,p.code)).length;return n?` <span class="chip" title="Pendências que a assistente marcou como resolvidas">✓ ${n} resolvida${n>1?"s":""}</span>`:""};
+const erroPrazo=()=>{const m=document.querySelector("#dbmsg");m.hidden=false;m.textContent="O prazo de defesa desta obra não está aberto.";setTimeout(()=>{m.hidden=true},4000)};
+async function publicarMinhaObra(e){if(!ehAssist()||!state.db)return;const cur=((RANK[state.comp]||{}).obras||{})[slug(e)];if(!cur)return;
+  const rs=Object.values(LIN).filter(r=>r.empresa===e);let C=0,ap=0;for(const r of rs){const o=rowStat(r);C+=o.C;ap+=o.ap}
+  const upd={C,ap,indMov:ap?C/ap:null,conf:rs.filter(r=>rowStat(r).ok).length};
+  try{await state.db.doc("ranking/"+state.comp).update({obras:{[slug(e)]:upd}})}catch(_){}}
+async function toggleResolv(id,code,on){if(!ehAssist()||!state.db)return;const r=LIN[id];if(!r)return;if(statusFech(r.empresa).s!=="prazo"){render();return erroPrazo()}
+  const key=resKey(id,code),path=`movimentacoes/${state.comp}/resolvidos/${key}`;
+  if(on){const d={linha:id,code,comp:state.comp,empresa:r.empresa,nome:r.nome,por:state.user.email,porNome:state.user.nome,em:new Date().toISOString(),dia:hoje()};RESOLV[key]=d;render();
+    try{await state.db.doc(path).set(d);publicarMinhaObra(r.empresa)}catch(_){delete RESOLV[key];render();const m=document.querySelector("#dbmsg");m.hidden=false;m.textContent="Não foi possível salvar a marcação. Tente de novo."}}
+  else{const old=RESOLV[key];delete RESOLV[key];render();try{await state.db.doc(path).delete();publicarMinhaObra(r.empresa)}catch(_){RESOLV[key]=old;render()}}}
+async function recusarResolv(k){if(!ehAnalista()||!state.db)return;const [id,code]=k.split("|"),key=resKey(id,code),map=RESOLV_ALL[state.comp]||{},old=map[key];rz.k=null;delete map[key];linVer++;linAllVer++;render();
+  try{await state.db.doc(`movimentacoes/${state.comp}/resolvidos/${key}`).delete()}catch(_){if(old)map[key]=old;linVer++;linAllVer++;render()}}
+const df={key:null,texto:""},rz={k:null};
+async function salvarDefesa(){if(!ehAssist()||!state.db||!df.key)return;const [id,code]=df.key.split("|"),r=LIN[id];if(!r)return;if(statusFech(r.empresa).s!=="prazo"){df.key=null;render();return erroPrazo()}
+  const key=resKey(id,code),path=`movimentacoes/${state.comp}/defesas/${key}`,texto=df.texto.trim().slice(0,1500);df.key=null;
+  if(!texto){const old=DEFS[key];delete DEFS[key];render();try{await state.db.doc(path).delete()}catch(_){if(old)DEFS[key]=old;render()}return}
+  const d={linha:id,code,comp:state.comp,empresa:r.empresa,nome:r.nome,texto,por:state.user.email,porNome:state.user.nome,em:new Date().toISOString()};DEFS[key]=d;render();
+  try{await state.db.doc(path).set(d)}catch(_){delete DEFS[key];render();const m=document.querySelector("#dbmsg");m.hidden=false;m.textContent="Não foi possível salvar a defesa. Tente de novo."}}
+document.addEventListener("change",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.resolv){const [id,code]=t.dataset.resolv.split("|");toggleResolv(id,code,t.checked)}});
+document.addEventListener("input",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.defesa!=null)df.texto=t.value});
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.defabrir){const k=t.dataset.defabrir,[id,code]=k.split("|"),r=LIN[id];df.key=k;df.texto=(r&&defesaDe(r,code)||{}).texto||"";render();setTimeout(()=>document.querySelector("[data-defesa]")?.focus(),30);return}
+  if(t.hasAttribute("data-defsalvar")){salvarDefesa();return}
+  if(t.hasAttribute("data-defcancel")){df.key=null;render();return}
+  if(t.dataset.faud){fz.conf="f:"+t.dataset.faud;render();return}
+  if(t.dataset.reab){fz.conf="r:"+t.dataset.reab;render();return}
+  if(t.hasAttribute("data-fno")){fz.conf=null;render();return}
+  if(t.dataset.recusar){rz.k=t.dataset.recusar;render();return}
+  if(t.hasAttribute("data-rzno")){rz.k=null;render();return}
+  if(t.dataset.recusar2){recusarResolv(t.dataset.recusar2);return}
+  if(t.dataset.faud2){fecharAud(t.dataset.faud2);return}
+  if(t.dataset.reab2){reabrirAud(t.dataset.reab2);return}});
+function fechCard(){if(!ehAnalista()||!state.loaded||!linLoaded)return"";
+  const ob=Object.values(rankingDe(state.comp)).sort((a,b)=>a.empresa.localeCompare(b.empresa,"pt-BR"));
+  const linhas=ob.map(x=>{const st=statusFech(x.empresa),e=x.empresa;const ps=Object.values(LIN).filter(r=>r.empresa===e).flatMap(r=>pendenciasDe(r).map(p=>({r,p})));
+    const res=ps.filter(({r,p})=>resolvidoDe(r,p.code)).length,defs=ps.filter(({r,p})=>defesaDe(r,p.code)).length;
+    const acao=st.s==="andamento"?(fz.conf==="f:"+e?`<span class="confirm">Fechar e abrir ${PRAZO_DIAS} dias de prazo? <button class="btn primary sm" data-faud2="${esc(e)}">Fechar</button><button class="btn ghost sm" data-fno>Cancelar</button></span>`:`<button class="btn sm primary" data-faud="${esc(e)}">Fechar auditoria</button>`)
+      :(fz.conf==="r:"+e?`<span class="confirm">Reabrir (apaga o prazo)? <button class="btn danger sm" data-reab2="${esc(e)}">Reabrir</button><button class="btn ghost sm" data-fno>Cancelar</button></span>`:`<button class="btn sm ghost" data-reab="${esc(e)}">Reabrir</button>`);
+    return `<tr><td><b>${esc(curtoEmp(e))}</b><div class="small muted">${esc(x.assistente||"—")}</div></td><td>${fechChip(st)}</td><td class="num">${st.f?fmtD(st.f.fechadoEm.slice(0,10)):"—"}</td><td class="n">${ps.length-res} / ${ps.length}</td><td class="n">${res}</td><td class="n">${defs}</td><td class="wr">${acao}</td></tr>`}).join("");
+  return `<div class="card sec"><h2>Fechamento da auditoria e prazo de defesa</h2><p class="hint">Ao <b>fechar a auditoria</b> de uma obra, a assistente tem ${PRAZO_DIAS} dias corridos depois do fechamento (inclusive sábado e domingo; o último dia é o 5º dia depois) para marcar o ✓ nas pendências resolvidas e escrever a defesa. Cada pendência marcada com ✓ dentro do prazo <b>passa a contar como conforme na nota</b> (ranking, painel e relatório); você pode <b>recusar</b> um ✓ que não procede. Passado o prazo, as marcações travam e ficam valendo. Reabrir apaga o prazo e o efeito dos ✓; fechar de novo conta mais ${PRAZO_DIAS} dias.</p>
+   <div class="tw"><table><thead><tr><th>Obra</th><th>Situação</th><th>Fechada em</th><th class="n">Pendências em aberto</th><th class="n">✓ resolvidas</th><th class="n">Defesas</th><th></th></tr></thead><tbody>${linhas||'<tr><td colspan="7" class="muted">Nenhuma obra com ficha ou movimentações nesta competência.</td></tr>'}</tbody></table></div></div>`}
+function rPendencias(){const el=$("#v-pendencias");
+  let h=`<div class="vhead"><div><div class="eyebrow">Competência ${esc(compLabel(state.comp))}</div><h1>Pendências</h1></div>
+    <span class="seg2" role="group" aria-label="Filtro"><button data-pf="abertas" aria-pressed="${rk.filtro==="abertas"}">Abertas</button><button data-pf="todas" aria-pressed="${rk.filtro==="todas"}">Todas</button></span></div>`;
+  if(!state.loaded||!linLoaded){el.innerHTML=h+`<div class="card empty">Carregando…</div>`;return}
+  const itens=[];for(const r of Object.values(LIN)){const ps=pendenciasDe(r);if(ps.length)itens.push({r,ps})}
+  const tot=itens.reduce((s,x)=>s+x.ps.length,0),res=itens.reduce((s,x)=>s+x.ps.filter(p=>resolvidoDe(x.r,p.code)).length,0);
+  if(ehAnalista())h+=fechCard();
+  else h+=`<div class="card sec"><h2>Prazo de defesa e ajustes</h2>${(state.empresasUser||[]).map(e=>{const st=statusFech(e);return `<div class="row" style="justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)"><div><b>${esc(curtoEmp(e))}</b><div class="small muted">${esc(fechTexto(st))}</div></div>${fechChip(st)}</div>`}).join("")||'<div class="muted">Seu cadastro ainda não está ligado a nenhuma obra.</div>'}</div>`;
+  h+=`<div class="kpis"><div class="card kpi"><span class="l">Pendências</span><span class="v">${tot}</span><span class="s">${itens.length} colaboradores</span></div><div class="card kpi"><span class="l">Em aberto</span><span class="v">${tot-res}</span><span class="s">ainda não marcadas como resolvidas</span></div><div class="card kpi"><span class="l">Resolvidas</span><span class="v">${res}</span><span class="s">marcadas pela assistente · já contam na nota</span></div></div>
+   <p class="hint">${ehAssist()?"Dentro do prazo, marque o ✓ quando a pendência for resolvida: ela passa a contar como conforme na nota da sua obra. Use “Escrever defesa” para explicar ao analista (só o ✓ muda a nota). O analista pode recusar um ✓ que não procede.":"Visão do analista: ✓ indica o que a assistente resolveu dentro do prazo (já conta como conforme na nota) e a defesa aparece abaixo de cada pendência. Use Recusar ✓ se não procede."}</p>`;
+  const porEmp={};for(const x of itens)(porEmp[x.r.empresa]=porEmp[x.r.empresa]||[]).push(x);
+  const emps=Object.keys(porEmp).sort((a,b)=>a.localeCompare(b,"pt-BR"));
+  if(!emps.length)h+=`<div class="card empty">${tot===0?"Nenhuma pendência nesta competência.":""}</div>`;
+  for(const e of emps){const lst=porEmp[e].sort((a,b)=>a.r.nome.localeCompare(b.r.nome,"pt-BR"));const st=statusFech(e),podeAss=ehAssist()&&st.s==="prazo";
+    const corpo=lst.map(({r,ps})=>{const vis=ps.filter(p=>rk.filtro==="todas"||!resolvidoDe(r,p.code));if(!vis.length)return "";
+      return `<div class="pcol"><div class="pcol-h"><b>${esc(r.nome)}</b><span class="small muted">${r.funcao?esc(r.funcao)+" · ":""}${r.tipo==="adm"?"Admissão "+fmtD(r.data):"Desligamento "+fmtD(r.data)}${r.matricula?" · mat. "+esc(r.matricula):""}</span></div>
+       ${vis.map(p=>{const x=resolvidoDe(r,p.code),d=defesaDe(r,p.code),k=r.id+"|"+p.code;
+         return `<div><label class="pit${x?" ok":""}"><input type="checkbox" data-resolv="${esc(k)}" ${x?"checked":""} ${podeAss?"":"disabled"}><span class="pit-t">${esc(p.label)}</span><span class="chip ${p.st==="NC"?"nc":p.st==="P"?"p":""}">${p.st==="NC"?"Não conforme":p.st==="P"?"Parcial":"Ocorrência"}</span>${x?`<span class="small muted">resolvido${x.porNome?" por "+esc(x.porNome):""} em ${fmtD((x.em||"").slice(0,10))}</span>`:""}${podeAss&&df.key!==k?`<button type="button" class="btn sm ghost" data-defabrir="${esc(k)}">${d?"Editar defesa":"Escrever defesa"}</button>`:""}${ehAnalista()&&x?(rz.k===k?`<span class="confirm">Recusar o ✓? <button type="button" class="btn danger sm" data-recusar2="${esc(k)}">Recusar</button><button type="button" class="btn ghost sm" data-rzno>Cancelar</button></span>`:`<button type="button" class="btn sm ghost" data-recusar="${esc(k)}" title="Tira o ✓ e a pendência volta a pesar na nota">Recusar ✓</button>`):""}</label>
+         ${df.key===k?`<div style="margin:2px 0 8px 27px"><textarea class="inp" data-defesa maxlength="1500" placeholder="Explique o que foi feito ou por que a pendência não procede…">${esc(df.texto)}</textarea><div class="row" style="margin-top:4px"><button class="btn sm primary" data-defsalvar>Salvar defesa</button><button class="btn sm ghost" data-defcancel>Cancelar</button><span class="small muted">Deixe em branco e salve para apagar a defesa.</span></div></div>`
+          :d?`<div class="jnote" style="margin:0 0 6px 27px"><b>Defesa${d.porNome?" ("+esc(d.porNome)+")":""} em ${fmtD((d.em||"").slice(0,10))}:</b> ${esc(d.texto)}</div>`:""}</div>`}).join("")}
+       ${r.obs?`<div class="small muted" style="margin-top:2px">Obs. do DP: ${esc(r.obs)}</div>`:""}</div>`}).join("");
+    if(corpo.trim())h+=`<div class="card sec"><div class="row" style="justify-content:space-between"><h2>${esc(curtoEmp(e))}</h2>${fechChip(st)}</div>${corpo}</div>`}
+  el.innerHTML=h}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-pf]");if(t){rk.filtro=t.dataset.pf;render()}});
+
+/* ---------- visão da assistente: minhas notas + ranking + resumo de pendências ---------- */
+function rPainelAss(){const el=$("#v-painel");
+  let h=`<div class="vhead"><div><div class="eyebrow">Competência ${esc(compLabel(state.comp))}</div><h1>Minhas notas</h1></div><a class="btn primary" href="#pendencias">Ver pendências</a></div>`;
+  if(!state.loaded){el.innerHTML=h+`<div class="card empty">Carregando…</div>`;return}
+  const comps=rankComps(),meus=(state.empresasUser||[]);
+  if(!meus.length)h+=`<div class="banner">Seu cadastro ainda não está ligado a nenhuma obra. Peça ao DP para incluir.</div>`;
+  const comp=comps.includes(state.comp)?state.comp:comps[comps.length-1];const dados=comp?rankDados(comp):{};const ents=Object.values(dados);const pM=posicoes(ents,"indFinal");
+  const prev=comp?comps.filter(c=>c<comp).pop():null,dprev=prev?rankDados(prev):{};const prevBy=Object.fromEntries(Object.values(dprev).map(x=>[x.empresa,x]));
+  const cards=meus.map(e=>{const x=ents.find(y=>y.empresa===e);if(!x)return `<div class="card kpi"><span class="l">${esc(curtoEmp(e))}</span><span class="s">Sem notas em ${esc(compLabel(state.comp))}.</span></div>`;const pv=prevBy[e]||{};
+    return `<div class="card kpi"><span class="l">${esc(curtoEmp(e))}</span><span class="v">${x.indFinal!=null?pct(x.indFinal):"—"}</span><span class="s">${x.indFinal!=null?pill(x.indFinal):""} nota final · ${medalha(pM[e])} de ${Object.keys(pM).length}${x.indFinal!=null&&pv.indFinal!=null?" · "+pp(x.indFinal-pv.indFinal)+" vs mês anterior":""}</span>
+      <span class="s">${[x.indFicha!=null?"ficha "+pct(x.indFicha):"",x.indAj!=null?"movimentações "+pct(x.indAj):""].filter(Boolean).join(" · ")}</span><span class="s">${x.movs!=null?x.movs+" movimentações ("+(x.peso!=null?pct(x.peso):"—")+" do total do mês)":""}</span><span class="s">${fechChip(statusFech(e))}</span></div>`}).join("");
+  const itens=[];for(const r of Object.values(LIN)){const ps=pendenciasDe(r);if(ps.length)itens.push({r,ps})}
+  const tot=itens.reduce((s,x)=>s+x.ps.length,0),res=itens.reduce((s,x)=>s+x.ps.filter(p=>resolvidoDe(x.r,p.code)).length,0);
+  for(const e of meus){const st=statusFech(e);if(st.s!=="prazo")continue;const ab=Object.values(LIN).filter(r=>r.empresa===e).flatMap(r=>pendenciasDe(r).filter(p=>!resolvidoDe(r,p.code))).length;
+    h+=`<div class="banner">${esc(curtoEmp(e))}: auditoria fechada. Você tem até <b>${fmtD(st.f.prazoAte)}</b> (${st.dias===0?"último dia":st.dias===1?"falta 1 dia":"faltam "+st.dias+" dias"}) para defender e ajustar${ab?" — "+ab+" pendência"+(ab>1?"s":"")+" em aberto":""}. <a href="#pendencias">Abrir pendências</a></div>`}
+  h+=`<div class="kpis">${cards}<div class="card kpi"><span class="l">Pendências em aberto</span><span class="v">${tot-res}</span><span class="s">${res} já marcada${res===1?"":"s"} como resolvida${res===1?"":"s"} de ${tot}</span></div></div>`;
+  if(meus.length){const h2=meus.map(e=>{const linhas=comps.map(c=>{const x=Object.values(rankDados(c)).find(y=>y.empresa===e);return x?`<tr><td>${esc(compLabel(c))}</td><td class="n"><b>${x.indFinal!=null?heat(x.indFinal):"—"}</b></td><td class="n">${x.indFicha!=null?heat(x.indFicha):"—"}</td><td class="n">${x.indAj!=null?heat(x.indAj):"—"}</td><td class="n">${x.movs!=null?x.movs:"—"}</td></tr>`:""}).join("");return `<div class="card sec"><h2>${esc(curtoEmp(e))} · notas mês a mês</h2><div class="tw"><table><thead><tr><th>Competência</th><th class="n">Nota final</th><th class="n">Parte: ficha</th><th class="n">Parte: movimentações</th><th class="n">Movimentações</th></tr></thead><tbody>${linhas||'<tr><td colspan="5" class="muted">Sem notas ainda.</td></tr>'}</tbody></table></div></div>`}).join("");h+=h2}
+  h+=rankingCard();el.innerHTML=h}
+
+/* ---------- usuários (só analista) ---------- */
+const uf={id:"",nome:"",perfil:"assistente",empresas:new Set(),edit:null,del:null,reset:null,erro:""};
+const ufLimpa=()=>Object.assign(uf,{id:"",nome:"",perfil:"assistente",empresas:new Set(),edit:null,erro:""});
+const fmtDH=iso=>iso?fmtD(String(iso).slice(0,10)):"";
+function rUsuarios(){const el=$("#v-usuarios");if(!ehAnalista()){el.innerHTML="";return}
+  const lst=Object.values(USERS).filter(u=>u.perfil).sort((a,b)=>(a.nome||a.email).localeCompare(b.nome||b.email,"pt-BR"));
+  const ck=EMPRESAS.map(e=>`<label class="semchk" style="margin:2px 12px 2px 0"><input type="checkbox" data-uemp="${esc(e)}" ${uf.empresas.has(e)?"checked":""}> ${esc(curtoEmp(e))}</label>`).join("");
+  el.innerHTML=`<div class="vhead"><div><div class="eyebrow">Acesso</div><h1>Usuários</h1></div></div>
+   <p class="muted small" style="margin:-8px 0 0;max-width:84ch">Entrada por e-mail Rio Ave (ou CPF) e senha, como no Apontamento Diário. Quem é novo entra com a <b>senha padrão</b> e escolhe a própria no primeiro acesso. <b>Analista</b> vê e edita tudo. <b>Assistente</b> vê as notas de todas as obras e as pendências das obras marcadas abaixo, e só marca “resolvido”. Administrador (entra sempre como analista): ${esc(ADMIN_EMAILS.join(", "))}. Obras listadas: base <b>${esc(BASE_NOME)}</b>.</p>
+   <div class="card sec"><h2>${uf.edit?"Editar usuário":"Novo usuário"}</h2><div class="grid">
+     <label class="fld"><span>E-mail Rio Ave ou CPF</span><input class="inp" id="uf-id" value="${esc(uf.id)}" ${uf.edit?"disabled":""} placeholder="nome@rioave.com.br"></label>
+     <label class="fld"><span>Nome</span><input class="inp" id="uf-nome" value="${esc(uf.nome)}"></label>
+     <label class="fld"><span>Perfil</span><select class="inp" id="uf-perfil"><option value="assistente" ${uf.perfil==="assistente"?"selected":""}>Assistente</option><option value="analista" ${uf.perfil==="analista"?"selected":""}>Analista</option></select></label></div>
+     ${uf.perfil==="assistente"?`<div><div class="small muted" style="margin-bottom:4px">Obras desta assistente (${esc(BASE_NOME)})</div><div>${ck||'<span class="muted">Nenhuma empresa nesta base ainda.</span>'}</div></div>`:""}
+     ${uf.erro?`<div class="status err">${esc(uf.erro)}</div>`:""}
+     <div class="row"><button class="btn primary" data-usalvar>${uf.edit?"Salvar alterações":"Adicionar usuário"}</button>${uf.edit?'<button class="btn ghost" data-ucancel>Cancelar</button>':""}</div></div>
+   <div class="card sec"><h2>Usuários cadastrados</h2><div class="tw"><table><thead><tr><th>Nome</th><th>E-mail / CPF</th><th>Perfil</th><th>Obras</th><th>Senha</th><th></th></tr></thead><tbody>
+   ${lst.map(u=>{const id=u.email,off=u.ativo===false;return `<tr${off?' style="opacity:.55"':""}><td><b>${esc(u.nome||"—")}</b>${off?' <span class="chip">desativado</span>':""}</td><td>${esc(idLegivel(id))}</td><td><span class="pill ${u.perfil==="analista"?"p-bom":"p-none"}">${u.perfil==="analista"?"Analista":"Assistente"}</span></td><td class="wr">${u.perfil==="analista"?'<span class="muted">todas</span>':(u.empresas||[]).map(e=>`<span class="chip">${esc(curtoEmp(e))}</span>`).join(" ")||'<span class="muted">—</span>'}</td>
+     <td class="small">${u.senhaHash?"própria · desde "+fmtDH(u.senhaEm):"padrão"}</td>
+     <td class="wr">${uf.del===id?`<span class="confirm">Remover? <button class="btn danger sm" data-udel2="${esc(id)}">Remover</button><button class="btn ghost sm" data-udelno>Cancelar</button></span>`:uf.reset===id?`<span class="confirm">Voltar para a senha padrão? <button class="btn danger sm" data-ureset2="${esc(id)}">Sim</button><button class="btn ghost sm" data-udelno>Cancelar</button></span>`:`<button class="btn sm" data-uedit="${esc(id)}">Editar</button> <button class="btn sm ghost" data-ureset="${esc(id)}" ${u.senhaHash?"":"disabled"} title="Volta para a senha padrão; a pessoa escolhe outra no próximo acesso">Redefinir senha</button> <button class="btn sm ghost" data-uatv="${esc(id)}">${off?"Ativar":"Desativar"}</button> <button class="btn sm ghost danger" data-udel="${esc(id)}">Remover</button>`}</td></tr>`}).join("")||'<tr><td colspan="6" class="muted">Nenhum usuário cadastrado ainda.</td></tr>'}
+   </tbody></table></div></div>`}
+document.addEventListener("input",e=>{const t=e.target;if(t.id==="uf-id")uf.id=t.value;if(t.id==="uf-nome")uf.nome=t.value});
+document.addEventListener("change",e=>{const t=e.target;if(t.id==="uf-perfil"){uf.perfil=t.value;rUsuarios()}if(t.dataset&&t.dataset.uemp!=null){if(t.checked)uf.empresas.add(t.dataset.uemp);else uf.empresas.delete(t.dataset.uemp)}});
+const gravaUser=(id,campos)=>state.dbRaw.doc("usuarios/"+id).update(campos);   /* update = mescla; nunca apaga a senha */
+document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t||!ehAnalista())return;
+  if(t.hasAttribute("data-usalvar")){uf.erro="";const id=normId(uf.id);
+    if(!/^[^\s@]+@rioave\.com\.br$/.test(id)&&!/^\d{11}$/.test(id)){uf.erro="Informe um e-mail @rioave.com.br ou um CPF com 11 dígitos.";rUsuarios();return}
+    const antigas=uf.edit?(USERS[id]?.empresas||[]).filter(n=>!EMPRESAS.includes(n)):[];   /* mantém as obras de outras bases */
+    const d={email:id,nome:uf.nome.trim()||id.split("@")[0].replace(/[._]/g," "),perfil:uf.perfil,empresas:uf.perfil==="assistente"?[...antigas,...uf.empresas]:[],atualizadoEm:new Date().toISOString()};
+    if(!uf.edit)d.criadoEm=d.atualizadoEm;
+    try{await gravaUser(id,d);USERS[id]={...(USERS[id]||{}),...d};ufLimpa();rUsuarios()}catch(_){uf.erro="Não foi possível salvar o usuário.";rUsuarios()}return}
+  if(t.hasAttribute("data-ucancel")){ufLimpa();rUsuarios();return}
+  if(t.dataset.uedit){const u=USERS[t.dataset.uedit];if(u){Object.assign(uf,{id:u.email,nome:u.nome||"",perfil:u.perfil||"assistente",empresas:new Set((u.empresas||[]).filter(n=>EMPRESAS.includes(n))),edit:u.email,erro:""});rUsuarios();window.scrollTo(0,0)}return}
+  if(t.dataset.udel){uf.del=t.dataset.udel;uf.reset=null;rUsuarios();return}
+  if(t.dataset.ureset){uf.reset=t.dataset.ureset;uf.del=null;rUsuarios();return}
+  if(t.hasAttribute("data-udelno")){uf.del=null;uf.reset=null;rUsuarios();return}
+  if(t.dataset.uatv){const id=t.dataset.uatv,u=USERS[id];if(!u)return;if(id===state.user.id&&u.ativo!==false){uf.erro="Você não pode desativar o próprio acesso.";rUsuarios();return}
+    try{await gravaUser(id,{ativo:u.ativo===false});USERS[id]={...u,ativo:u.ativo===false}}catch(_){uf.erro="Não foi possível alterar."}rUsuarios();return}
+  if(t.dataset.ureset2){const id=t.dataset.ureset2;uf.reset=null;try{await gravaUser(id,{senhaHash:null,senhaEm:null});USERS[id]={...(USERS[id]||{}),senhaHash:null,senhaEm:null}}catch(_){uf.erro="Não foi possível redefinir."}rUsuarios();return}
+  if(t.dataset.udel2){const id=t.dataset.udel2;uf.del=null;if(id===state.user.id){uf.erro="Você não pode remover o próprio acesso.";rUsuarios();return}
+    try{await state.dbRaw.doc("usuarios/"+id).delete();delete USERS[id]}catch(_){uf.erro="Não foi possível remover."}rUsuarios()}});
+
+if(AUTH_ON)mostrarGate("carregando");
 function iniciarBase(db){state.dbRaw=db;state.db=dbBase(db);assinar()}
 document.querySelector("#base").addEventListener("change",e=>trocarBase(e.target.value));
 aplicarBase();
@@ -1362,8 +1709,9 @@ window.claude={use:async n=>n==="downloads"?{save:async({filename,data})=>{
 const loadScript=src=>new Promise((ok,fail)=>{const el=document.createElement("script");el.src=src;el.onload=ok;el.onerror=()=>fail(new Error("script"));document.head.appendChild(el)});
 /* mesma interface usada pelo restante do código: doc(caminho).set/update/delete e collection(caminho).onSnapshot/get */
 function dbDe(fs){const limpa=o=>JSON.parse(JSON.stringify(o));
-  return {doc:p=>({set:d=>fs.doc(p).set(limpa(d)),update:d=>fs.doc(p).set(limpa(d),{merge:true}),delete:()=>fs.doc(p).delete()}),
-          collection:p=>({onSnapshot:(ok,err)=>fs.collection(p).onSnapshot(ok,err),get:()=>fs.collection(p).get()})}}
+  return {doc:p=>({set:d=>fs.doc(p).set(limpa(d)),update:d=>fs.doc(p).set(limpa(d),{merge:true}),delete:()=>fs.doc(p).delete(),get:()=>fs.doc(p).get()}),
+          collection:p=>({onSnapshot:(ok,err)=>fs.collection(p).onSnapshot(ok,err),get:()=>fs.collection(p).get(),
+            where:(f,o,v)=>({onSnapshot:(ok,err)=>fs.collection(p).where(f,o,v).onSnapshot(ok,err)})})}}
 const avisoDb=t=>{const m=$("#dbmsg");m.hidden=false;m.textContent=t};
 route();
 (async()=>{
@@ -1371,9 +1719,9 @@ route();
   try{await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js");firebase.initializeApp(FIREBASE_CONFIG)}
   catch(_){state.loaded=true;avisoDb("Não foi possível conectar ao banco (Firebase). Verifique a conexão e recarregue a página.");render();return}
   const db=dbDe(firebase.firestore());
-  iniciarBase(db);
+  iniciarLogin(db);
 })();
-function assinar(){const db=state.db;subLinhas();
+function assinarAnalista(){const db=state.db;subLinhas();
   const tm=setTimeout(()=>{if(!state.loaded){$("#dbmsg").hidden=false;$("#dbmsg").textContent="Ainda sem resposta do armazenamento. Os dados aparecem assim que a conexão voltar."}},10000);
   db.collection("movimentacoes").onSnapshot(snap=>{for(const k of Object.keys(MOV))delete MOV[k];for(const d of snap.docs)MOV[d.id]=structuredClone(d.data());linVer++;
     if(state.loaded)softRender()},()=>{});
